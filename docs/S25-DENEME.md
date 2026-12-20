@@ -26,6 +26,9 @@ Her denemede sonucu *Dosyalarım › İndirilenler › Kaydet* klasöründe kont
 | 8 | Bir web sayfasının bağlantısını paylaşın › Kaydet | "Bu paylaşım bir dosya değil, metin…" mesajı (metin kaydetme sonraki sürümde) |
 | 9 | Bildirim iznini kapatın, 1. adımı tekrarlayın | Bildirim yerine kısa yazı (Toast) görünür |
 | 10 | Bildirimdeki **Aç** | Dosya uygun uygulamada açılır |
+| 11 | (V1) Bir kez kaydettikten sonra paylaşım menüsünü yeniden açın | Üstteki doğrudan paylaşım satırında "İndirilenler'e kaydet" görünür (görünmezse bir-iki kaydetme daha yapın) |
+| 12 | (V1) O kısayola dokunun | Dosya normal Kaydet gibi kaydedilir |
+| 13 | (V1) Paylaşım menüsünde Kaydet'e uzun basın › Sabitle | Kaydet listenin başına geçer |
 
 ## 3. Sorun çıkarsa
 

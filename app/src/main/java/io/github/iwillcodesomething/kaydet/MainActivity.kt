@@ -32,6 +32,7 @@ class MainActivity : Activity() {
         }
         column.addView(text(getString(R.string.app_name), 26f))
         column.addView(text(getString(R.string.main_howto), 16f))
+        column.addView(text(getString(R.string.main_pin_tip), 15f))
         notifStatus = text("", 15f)
         column.addView(notifStatus)
         notifButton = button(getString(R.string.main_allow_notifications)) { askNotifications() }
@@ -43,6 +44,11 @@ class MainActivity : Activity() {
             fitsSystemWindows = true
             addView(column, MATCH_PARENT, WRAP_CONTENT)
         })
+    }
+
+    override fun onStart() {
+        super.onStart()
+        DirectShare.publish(this)
     }
 
     override fun onResume() {

@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">Kaydet</string>
     <string name="share_label">Kaydet</string>
+    <string name="direct_share_short">İndirilenler\'e kaydet</string>
+    <string name="direct_share_long">İndirilenler/Kaydet klasörüne kaydet</string>
 
     <string name="share_no_file">Bu paylaşımda kaydedilecek bir dosya yok.</string>
     <string name="share_no_file_text">Bu paylaşım bir dosya değil, metin. Metni .txt olarak kaydetme bir sonraki sürümde gelecek.</string>
@@ -24,6 +26,7 @@
     <string name="main_howto">Herhangi bir uygulamada bir dosyayı paylaşın ve listeden Kaydet\'i seçin. Dosya, adı ve uzantısı korunarak İndirilenler/Kaydet klasörüne kaydedilir. Depolama izni ve internet izni gerekmez.</string>
     <string name="main_notif_on">Bildirimler açık: kaydedince \"Kaydedildi · Aç\" bildirimi gelir.</string>
     <string name="main_notif_off">Bildirimler kapalı: kaydedince yalnızca kısa bir yazı görünür. İsterseniz açabilirsiniz.</string>
+    <string name="main_pin_tip">İpucu: Paylaşım menüsünde Kaydet\'e uzun basıp Sabitle\'yi seçerseniz listenin başında durur.</string>
     <string name="main_allow_notifications">Bildirimlere izin ver</string>
     <string name="main_open_folder">Kaydedilenleri göster</string>
     <string name="main_version">Sürüm %1$s</string>
