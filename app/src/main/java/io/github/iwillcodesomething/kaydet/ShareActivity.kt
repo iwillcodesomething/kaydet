@@ -2,17 +2,14 @@ package io.github.iwillcodesomething.kaydet
 
 import android.app.Activity
 import android.content.ClipData
-import android.content.ContentResolver
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.os.Parcelable
 import android.widget.Toast
 
 /**
  * Paylaşım menüsünde "Kaydet" olarak görünen, ekranı olmayan aktivite.
- * Gelen dosyaları alır, kopyalama işini SaveService'e verir ve hemen kapanır.
+ * Gelen dosyaları (ya da metni) alır, ayara göre hedefi seçer, işi SaveService'e verip kapanır.
+ * "Her seferinde sor" açıksa klasör seçimi için AskActivity'yi açar.
  */
 class ShareActivity : Activity() {
 
@@ -27,58 +24,42 @@ class ShareActivity : Activity() {
 
     private fun handle(intent: Intent?) {
         if (intent == null) return
-        val uris = extractUris(intent).filter { isAcceptable(it) }.distinct()
-        if (uris.isEmpty()) {
-            val msg = if (intent.hasExtra(Intent.EXTRA_TEXT)) {
-                getString(R.string.share_no_file_text)
-            } else {
-                getString(R.string.share_no_file)
-            }
+        val settings = Settings(this)
+        val uris = Shares.uris(intent, packageName)
+        // Dosya varsa metin genelde yalnızca açıklamadır; o durumda metni ayrıca kaydetmiyoruz.
+        val text = if (uris.isEmpty() && settings.saveText) Shares.textToCache(this, intent) else null
+
+        if (uris.isEmpty() && text == null) {
+            val msg = if (intent.hasExtra(Intent.EXTRA_TEXT)) R.string.share_text_disabled else R.string.share_no_file
             Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
             return
         }
-        SaveService.start(this, uris, intent.type)
+
+        when (settings.mode) {
+            SaveMode.ASK -> {
+                val ask = Intent(this, AskActivity::class.java)
+                    .putExtra(AskActivity.EXTRA_MIME, intent.type)
+                text?.let { ask.putExtra(AskActivity.EXTRA_TEXT_PATH, it.path).putExtra(AskActivity.EXTRA_TEXT_NAME, it.name) }
+                if (uris.isNotEmpty()) {
+                    val clip = ClipData.newRawUri("kaydet", uris.first())
+                    uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+                    ask.clipData = clip
+                    ask.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(ask)
+            }
+            SaveMode.FOLDER -> {
+                val dest = if (settings.folderUsable()) {
+                    DestSpec(DestSpec.TREE, settings.folder)
+                } else {
+                    Toast.makeText(this, R.string.folder_lost, Toast.LENGTH_LONG).show()
+                    DestSpec.Downloads
+                }
+                SaveService.start(this, uris, intent.type, dest, text)
+            }
+            SaveMode.DOWNLOADS -> SaveService.start(this, uris, intent.type, DestSpec.Downloads, text)
+        }
         // Doğrudan paylaşım satırındaki kısayolu güncel tut ve kullanımını bildir.
         DirectShare.publish(this)
-    }
-
-    /** Paylaşan uygulamalar dosyayı EXTRA_STREAM'e, ClipData'ya ya da ikisine birden koyar. */
-    private fun extractUris(intent: Intent): List<Uri> {
-        val result = mutableListOf<Uri>()
-        when (intent.action) {
-            Intent.ACTION_SEND -> streamExtra(intent)?.let(result::add)
-            Intent.ACTION_SEND_MULTIPLE -> result.addAll(streamListExtra(intent))
-        }
-        intent.clipData?.let { clip -> clip.uris().forEach { if (it !in result) result.add(it) } }
-        return result
-    }
-
-    private fun ClipData.uris(): List<Uri> = (0 until itemCount).mapNotNull { getItemAt(it).uri }
-
-    private fun streamExtra(intent: Intent): Uri? =
-        if (Build.VERSION.SDK_INT >= 33) {
-            intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            intent.getParcelableExtra<Parcelable>(Intent.EXTRA_STREAM) as? Uri
-        }
-
-    private fun streamListExtra(intent: Intent): List<Uri> =
-        if (Build.VERSION.SDK_INT >= 33) {
-            intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
-        } else {
-            @Suppress("DEPRECATION")
-            intent.getParcelableArrayListExtra<Parcelable>(Intent.EXTRA_STREAM).orEmpty().filterIsInstance<Uri>()
-        }
-
-    /**
-     * Güvenlik: yalnızca başka uygulamaların content:// URI'lerini kabul ediyoruz.
-     * file:// ya da kendi uygulamamıza ait URI'ler, uygulamanın özel dosyalarının
-     * İndirilenler'e kopyalanması için kötüye kullanılabilir.
-     */
-    private fun isAcceptable(uri: Uri): Boolean {
-        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return false
-        val authority = uri.authority ?: return false
-        return !authority.startsWith(packageName)
     }
 }

@@ -1,0 +1,89 @@
+package io.github.iwillcodesomething.kaydet
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
+import io.github.iwillcodesomething.kaydet.core.RecentCodec
+import io.github.iwillcodesomething.kaydet.core.RecentEntry
+
+enum class SaveMode { DOWNLOADS, FOLDER, ASK }
+
+/** Ayarlar ve son kaydedilenler (SharedPreferences). */
+class Settings(context: Context) {
+    private val app = context.applicationContext
+    private val prefs = app.getSharedPreferences("kaydet", Context.MODE_PRIVATE)
+
+    var mode: SaveMode
+        get() = runCatching { SaveMode.valueOf(prefs.getString("mode", null) ?: "DOWNLOADS") }
+            .getOrDefault(SaveMode.DOWNLOADS)
+        set(v) = prefs.edit().putString("mode", v.name).apply()
+
+    /** Ayarlarda seçilen klasör (SAF ağaç URI'si). */
+    var folder: Uri?
+        get() = prefs.getString("folder", null)?.let(Uri::parse)
+        set(v) = prefs.edit().putString("folder", v?.toString()).apply()
+
+    /** "Her seferinde sor"da en son seçilen klasör; seçici orada açılır. */
+    var lastAskFolder: Uri?
+        get() = prefs.getString("last_ask_folder", null)?.let(Uri::parse)
+        set(v) = prefs.edit().putString("last_ask_folder", v?.toString()).apply()
+
+    var saveText: Boolean
+        get() = prefs.getBoolean("save_text", true)
+        set(v) = prefs.edit().putBoolean("save_text", v).apply()
+
+    /** Seçili klasöre hâlâ yazma iznimiz var mı? (Klasör silinirse ya da izin kalkarsa false.) */
+    fun folderUsable(): Boolean {
+        val f = folder ?: return false
+        return app.contentResolver.persistedUriPermissions.any { it.uri == f && it.isWritePermission }
+    }
+
+    fun folderLabel(tree: Uri? = folder): String? {
+        tree ?: return null
+        return try {
+            val docId = DocumentsContract.getTreeDocumentId(tree)
+            // "primary:Download/Faturalar" -> "Download/Faturalar"
+            docId.substringAfter(':').ifEmpty { app.getString(R.string.folder_root) }
+        } catch (_: Exception) {
+            tree.lastPathSegment
+        }
+    }
+
+    /** Klasör izni kalıcı alınır; artık kullanılmayan eski izin bırakılır. */
+    fun takeFolder(tree: Uri, forAsk: Boolean) {
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        app.contentResolver.takePersistableUriPermission(tree, flags)
+        val old = if (forAsk) lastAskFolder else folder
+        if (forAsk) lastAskFolder = tree else folder = tree
+        if (old != null && old != tree && old != folder && old != lastAskFolder) release(old)
+    }
+
+    fun release(uri: Uri) {
+        try {
+            app.contentResolver.releasePersistableUriPermission(
+                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    // --- Son kaydedilenler ---
+
+    fun recent(): List<RecentEntry> = RecentCodec.decode(prefs.getString("recent", null))
+
+    @Synchronized
+    fun addRecent(entries: List<RecentEntry>) {
+        if (entries.isEmpty()) return
+        val (kept, dropped) = RecentCodec.add(recent(), entries)
+        prefs.edit().putString("recent", RecentCodec.encode(kept)).apply()
+        // Tek tek seçilen dosyaların izinleri listeden düşünce bırakılır (Android'in sınırı var).
+        dropped.filter { it.kind == "doc" }.forEach { release(Uri.parse(it.uri)) }
+    }
+
+    @Synchronized
+    fun clearRecent() {
+        recent().filter { it.kind == "doc" }.forEach { release(Uri.parse(it.uri)) }
+        prefs.edit().remove("recent").apply()
+    }
+}

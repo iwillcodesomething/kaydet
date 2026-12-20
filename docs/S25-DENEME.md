@@ -23,12 +23,20 @@ Her denemede sonucu *Dosyalarım › İndirilenler › Kaydet* klasöründe kont
 | 5 | 500 MB+ bir video › Paylaş › Kaydet | Bildirimde ilerleme çubuğu ve İptal düğmesi; bitince Aç |
 | 6 | 5. adımda İptal'e dokunun | "Kaydetme iptal edildi"; yarım dosya kalmaz |
 | 7 | Ekran görüntüsü alıp önizlemeden Paylaş › Kaydet (adı olmayan dosya) | `kaydet_YYYYAAGG_SSDDss.png` gibi bir ad |
-| 8 | Bir web sayfasının bağlantısını paylaşın › Kaydet | "Bu paylaşım bir dosya değil, metin…" mesajı (metin kaydetme sonraki sürümde) |
+| 8 | Bir web sayfasının bağlantısını paylaşın › Kaydet | Bağlantı `.txt` dosyası olarak kaydedilir |
 | 9 | Bildirim iznini kapatın, 1. adımı tekrarlayın | Bildirim yerine kısa yazı (Toast) görünür |
 | 10 | Bildirimdeki **Aç** | Dosya uygun uygulamada açılır |
 | 11 | (V1) Bir kez kaydettikten sonra paylaşım menüsünü yeniden açın | Üstteki doğrudan paylaşım satırında "İndirilenler'e kaydet" görünür (görünmezse bir-iki kaydetme daha yapın) |
 | 12 | (V1) O kısayola dokunun | Dosya normal Kaydet gibi kaydedilir |
 | 13 | (V1) Paylaşım menüsünde Kaydet'e uzun basın › Sabitle | Kaydet listenin başına geçer |
+| 14 | (V2) Kaydet'i açın › "Seçtiğim bir klasör…" › örn. Documents içinde yeni klasör › Bu klasörü kullan | Ayar "Seçtiğim klasör: Documents/…" olur |
+| 15 | (V2) 14'ten sonra bir dosya paylaşıp Kaydet | Dosya o klasöre gider; bildirimde konum yazar |
+| 16 | (V2) Seçili klasörü Dosyalarım'dan silin, tekrar bir dosya kaydedin | "Seçili klasöre erişim kalmadı…" uyarısı, dosya İndirilenler/Kaydet'e gider |
+| 17 | (V2) "Her seferinde sor" › tek dosya paylaşıp Kaydet | "Farklı kaydet" ekranı açılır; ad değiştirilebilir |
+| 18 | (V2) "Her seferinde sor" › 3 dosya paylaşıp Kaydet | Klasör seçici açılır; üçü de seçilen klasöre gider |
+| 19 | (V2) "Her seferinde sor"da seçiciyi geri tuşuyla kapatın | "Kaydetme iptal edildi" |
+| 20 | (V2) Kaydet'i açın › Son kaydedilenler | Son kayıtlar görünür, dokununca dosya açılır |
+| 21 | (V2) "Paylaşılan metni .txt olarak kaydet"i kapatıp bir metin paylaşın | Kaydedilmez, ayarı hatırlatan mesaj çıkar |
 
 ## 3. Sorun çıkarsa
 

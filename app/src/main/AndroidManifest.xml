@@ -50,6 +50,14 @@
             </intent-filter>
         </activity>
 
+        <!-- "Her seferinde sor": yalnızca dosya/klasör seçiciyi gösterir. -->
+        <activity
+            android:name=".AskActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <activity
             android:name=".OpenActivity"
             android:exported="false"

@@ -3,6 +3,7 @@ package io.github.iwillcodesomething.kaydet
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
@@ -12,6 +13,8 @@ import io.github.iwillcodesomething.kaydet.core.PendingTarget
 import io.github.iwillcodesomething.kaydet.core.Saved
 import io.github.iwillcodesomething.kaydet.core.SourceFile
 import io.github.iwillcodesomething.kaydet.core.SourceInfo
+import java.io.File
+import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.InputStream
 import java.io.OutputStream
@@ -73,6 +76,8 @@ class DownloadsDestination(
 
     private val collection: Uri = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
+    override fun describe(savedName: String) = "İndirilenler/Kaydet/$savedName"
+
     override fun exists(name: String): Boolean = try {
         resolver.query(
             collection,
@@ -122,5 +127,87 @@ private class MediaStoreTarget(
 
     override fun abort() {
         resolver.delete(uri, null, null)
+    }
+}
+
+/** Paylaşılan metin: önce uygulamanın geçici klasöründe bir dosyaya yazılır. */
+class TextFileSource(private val file: File, private val name: String) : SourceFile {
+    override fun info() = SourceInfo(name, file.length(), "text/plain")
+    override fun open(): InputStream = FileInputStream(file)
+}
+
+/** Kullanıcının SAF ile seçtiği klasör. */
+class TreeDestination(
+    private val resolver: ContentResolver,
+    tree: Uri,
+    private val label: String,
+) : Destination {
+
+    private val parent: Uri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+    private val childrenUri: Uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(parent))
+
+    /** Klasördeki adlar bir kez okunur; bu oturumda oluşturduklarımız eklenir. */
+    private val names: MutableSet<String> by lazy {
+        val set = mutableSetOf<String>()
+        try {
+            resolver.query(childrenUri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+                ?.use { c -> while (c.moveToNext()) c.getString(0)?.let(set::add) }
+        } catch (_: Exception) {
+        }
+        set
+    }
+
+    override fun exists(name: String) = name in names
+
+    override fun describe(savedName: String) = "$label/$savedName"
+
+    override fun create(name: String, mime: String): PendingTarget {
+        val doc = DocumentsContract.createDocument(resolver, parent, mime, name)
+            ?: throw IllegalStateException("Klasörde dosya oluşturulamadı")
+        names.add(name)
+        return DocumentTarget(resolver, doc, name, deleteOnAbort = true)
+    }
+}
+
+/** "Her seferinde sor"da tek dosya için kullanıcının oluşturduğu belge. */
+class DocumentDestination(
+    private val resolver: ContentResolver,
+    private val doc: Uri,
+) : Destination {
+    override fun exists(name: String) = false
+    override fun create(name: String, mime: String): PendingTarget =
+        DocumentTarget(resolver, doc, name, deleteOnAbort = true)
+}
+
+private class DocumentTarget(
+    private val resolver: ContentResolver,
+    private val doc: Uri,
+    private val requestedName: String,
+    private val deleteOnAbort: Boolean,
+) : PendingTarget {
+    override fun openOutput(): OutputStream {
+        // "wt" mevcut içeriği siler; bazı sağlayıcılar yalnızca "w" kabul eder.
+        val out = try {
+            resolver.openOutputStream(doc, "wt")
+        } catch (_: IllegalArgumentException) {
+            resolver.openOutputStream(doc, "w")
+        } catch (_: UnsupportedOperationException) {
+            resolver.openOutputStream(doc, "w")
+        }
+        return out ?: throw FileNotFoundException("openOutputStream null döndü")
+    }
+
+    override fun commit(): Saved {
+        val finalName = try {
+            resolver.query(doc, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+                ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+        } catch (_: Exception) {
+            null
+        } ?: requestedName
+        return Saved(finalName, doc)
+    }
+
+    override fun abort() {
+        if (deleteOnAbort) DocumentsContract.deleteDocument(resolver, doc)
     }
 }
