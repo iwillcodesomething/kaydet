@@ -21,6 +21,8 @@ interface Destination {
     fun exists(name: String): Boolean
     /** [name] adında yazılmaya hazır (bekleyen) bir dosya açar. */
     fun create(name: String, mime: String): PendingTarget
+    /** Kullanıcıya gösterilecek konum, ör. "İndirilenler/Kaydet/ad.pdf". */
+    fun describe(savedName: String): String = savedName
 }
 
 interface PendingTarget {
@@ -38,7 +40,7 @@ enum class FailReason(val message: String) {
     NO_ACCESS("Paylaşan uygulama dosyaya erişim izni vermedi."),
     NOT_FOUND("Dosya bulunamadı ya da artık yok."),
     NO_SPACE("Telefonda yer kalmadı."),
-    CANNOT_WRITE("İndirilenler klasörüne yazılamadı."),
+    CANNOT_WRITE("Hedef klasöre yazılamadı. Klasör silinmiş ya da erişim kalkmış olabilir."),
     READ_ERROR("Dosya okunurken hata oluştu."),
     CANCELLED("İptal edildi."),
 }

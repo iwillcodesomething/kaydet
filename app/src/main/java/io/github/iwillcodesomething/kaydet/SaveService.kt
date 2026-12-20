@@ -10,8 +10,13 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
+import io.github.iwillcodesomething.kaydet.core.Destination
 import io.github.iwillcodesomething.kaydet.core.Progress
+import io.github.iwillcodesomething.kaydet.core.RecentEntry
 import io.github.iwillcodesomething.kaydet.core.SaveEngine
+import io.github.iwillcodesomething.kaydet.core.SaveResult
+import io.github.iwillcodesomething.kaydet.core.SourceFile
+import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -28,6 +33,8 @@ class SaveService : Service() {
     private var pendingJobs = 0
     private var lastStartId = 0
     @Volatile private var cancelRequested = false
+
+    private data class Job(val uris: List<Uri>, val mime: String?, val dest: DestSpec, val text: TextSpec?)
 
     override fun onCreate() {
         super.onCreate()
@@ -54,41 +61,78 @@ class SaveService : Service() {
         )
 
         val uris = intent?.clipData?.let { clip -> (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } }
-        if (uris.isNullOrEmpty()) {
+            .orEmpty()
+        val text = intent?.getStringExtra(EXTRA_TEXT_PATH)?.let { TextSpec(it, intent.getStringExtra(EXTRA_TEXT_NAME) ?: "metin.txt") }
+        if (intent == null || (uris.isEmpty() && text == null)) {
             stopIfIdle()
             return START_NOT_STICKY
         }
-        val mime = intent.getStringExtra(EXTRA_MIME)
+        val dest = DestSpec(
+            intent.getStringExtra(EXTRA_DEST_MODE) ?: DestSpec.DOWNLOADS,
+            intent.getStringExtra(EXTRA_DEST_URI)?.let(Uri::parse),
+        )
         pendingJobs++
-        executor.execute { runJob(uris, mime) }
+        val job = Job(uris, intent.getStringExtra(EXTRA_MIME), dest, text)
+        executor.execute { runJob(job) }
         return START_NOT_STICKY
     }
 
-    private fun runJob(uris: List<Uri>, mime: String?) {
-        cancelRequested = false
-        val engine = SaveEngine(
-            destination = DownloadsDestination(contentResolver),
-            extForMime = Mime::extFor,
-            mimeForExt = Mime::mimeFor,
-        )
-        val sources = uris.map { UriSource(contentResolver, it, mime) }
-        var lastUpdate = 0L
-        val results = engine.saveAll(
-            sources = sources,
-            isCancelled = { cancelRequested },
-            onProgress = { p: Progress ->
-                val now = SystemClock.elapsedRealtime()
-                if (now - lastUpdate >= 700) {
-                    lastUpdate = now
-                    notifier.showProgress(p, cancelIntent())
-                }
-            },
-        )
-        notifier.showResult(results)
-        main.post {
-            pendingJobs--
-            stopIfIdle()
+    private fun buildDestination(spec: DestSpec): Destination {
+        val settings = Settings(this)
+        return when {
+            spec.mode == DestSpec.TREE && spec.uri != null ->
+                TreeDestination(contentResolver, spec.uri, settings.folderLabel(spec.uri) ?: "Klasör")
+            spec.mode == DestSpec.DOCUMENT && spec.uri != null -> DocumentDestination(contentResolver, spec.uri)
+            else -> DownloadsDestination(contentResolver)
         }
+    }
+
+    private fun runJob(job: Job) {
+        cancelRequested = false
+        val results: List<SaveResult>
+        val destination: Destination
+        try {
+            destination = buildDestination(job.dest)
+            val engine = SaveEngine(destination, Mime::extFor, Mime::mimeFor)
+            val sources = mutableListOf<SourceFile>()
+            job.uris.mapTo(sources) { UriSource(contentResolver, it, job.mime) }
+            job.text?.let { sources.add(TextFileSource(File(it.path), it.name)) }
+            var lastUpdate = 0L
+            results = engine.saveAll(
+                sources = sources,
+                isCancelled = { cancelRequested },
+                onProgress = { p: Progress ->
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastUpdate >= 700) {
+                        lastUpdate = now
+                        notifier.showProgress(p, cancelIntent())
+                    }
+                },
+            )
+            recordRecent(job, destination, results)
+            notifier.showResult(results, destination::describe, opensDownloads = job.dest.mode == DestSpec.DOWNLOADS)
+        } finally {
+            job.text?.let { File(it.path).delete() }
+            main.post {
+                pendingJobs--
+                stopIfIdle()
+            }
+        }
+    }
+
+    private fun recordRecent(job: Job, destination: Destination, results: List<SaveResult>) {
+        val settings = Settings(this)
+        val kind = when (job.dest.mode) {
+            DestSpec.TREE -> "tree"; DestSpec.DOCUMENT -> "doc"; else -> "ms"
+        }
+        val now = System.currentTimeMillis()
+        val entries = results.filterIsInstance<SaveResult.Success>().mapNotNull { s ->
+            val uri = s.saved.handle as? Uri ?: return@mapNotNull null
+            RecentEntry(s.saved.name, uri.toString(), s.mime, destination.describe(s.saved.name), now, kind)
+        }
+        settings.addRecent(entries)
+        // Tek dosya kaydedilemediyse (iptal, hata) o dosyanın iznini tutmaya gerek yok.
+        if (job.dest.mode == DestSpec.DOCUMENT && entries.isEmpty()) job.dest.uri?.let(settings::release)
     }
 
     private fun stopIfIdle() {
@@ -108,15 +152,24 @@ class SaveService : Service() {
         const val ACTION_SAVE = "io.github.iwillcodesomething.kaydet.SAVE"
         const val ACTION_CANCEL = "io.github.iwillcodesomething.kaydet.CANCEL"
         private const val EXTRA_MIME = "mime"
+        private const val EXTRA_DEST_MODE = "dest_mode"
+        private const val EXTRA_DEST_URI = "dest_uri"
+        private const val EXTRA_TEXT_PATH = "text_path"
+        private const val EXTRA_TEXT_NAME = "text_name"
 
-        fun start(context: Context, uris: List<Uri>, mime: String?) {
-            val clip = ClipData.newRawUri("kaydet", uris.first())
-            uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+        fun start(context: Context, uris: List<Uri>, mime: String?, dest: DestSpec, text: TextSpec?) {
             val intent = Intent(context, SaveService::class.java)
                 .setAction(ACTION_SAVE)
                 .putExtra(EXTRA_MIME, mime)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            intent.clipData = clip
+                .putExtra(EXTRA_DEST_MODE, dest.mode)
+                .putExtra(EXTRA_DEST_URI, dest.uri?.toString())
+            text?.let { intent.putExtra(EXTRA_TEXT_PATH, it.path).putExtra(EXTRA_TEXT_NAME, it.name) }
+            if (uris.isNotEmpty()) {
+                val clip = ClipData.newRawUri("kaydet", uris.first())
+                uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+                intent.clipData = clip
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
             context.startForegroundService(intent)
         }
     }

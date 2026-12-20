@@ -10,6 +10,9 @@ telefonun **İndirilenler/Kaydet** klasörüne kaydedilir. Ekran açılmaz, soru
 - Aynı adda dosya varsa `ad (1).pdf` diye kaydeder; üzerine yazmaz.
 - Büyük dosyalarda ilerleme bildirimi ve **İptal** düğmesi; bitince **Kaydedildi · Aç** bildirimi.
 - Hata olursa nedenini söyler (izin verilmedi, yer kalmadı, dosya bulunamadı…).
+- Paylaşılan metni (not, bağlantı) `.txt` dosyası olarak kaydeder (ayardan kapatılabilir).
+- Kaydetme yeri seçilebilir: İndirilenler/Kaydet, kendi seçtiğiniz bir klasör ya da her seferinde sor.
+- Uygulama ekranında son 30 kaydedilenin listesi; dokununca açılır.
 
 Android 10 ve üstü gerekir. Galaxy S25+ (One UI) hedeflenerek yazıldı.
 
@@ -37,6 +40,21 @@ tarayıcıda çalışır. Kurulum ve deneme adımları: [docs/S25-DENEME.md](doc
 Bildirim izni vermezseniz uygulama yine çalışır; sonucu kısa bir yazıyla (Toast) gösterir.
 İzni uygulama ekranındaki **Bildirimlere izin ver** düğmesiyle verebilirsiniz.
 
+## Ayarlar (uygulama simgesine dokunun)
+
+- **Nereye kaydedilsin?**
+  - *İndirilenler/Kaydet (önerilen):* izin gerektirmez, hiçbir şey sormaz.
+  - *Seçtiğim klasör:* telefonun klasör seçicisiyle bir klasör seçersiniz; dosyalar hep oraya gider.
+    Klasör silinirse ya da erişim kalkarsa Kaydet uyarır ve İndirilenler/Kaydet'e kaydeder.
+  - *Her seferinde sor:* tek dosyada "Farklı kaydet" ekranı açılır (klasörü ve adı siz seçersiniz),
+    birden çok dosyada klasör seçici açılır. Seçici bir dahaki sefere son klasörde açılır.
+    Android, İndirilenler klasörünün kendisini klasör olarak seçtirmez; içinde bir alt klasör seçin
+    ya da oluşturun. Tek dosyada bu kısıt yoktur.
+- **Paylaşılan metni .txt olarak kaydet:** açıkken bir not ya da bağlantı paylaşıp Kaydet'i seçince
+  metin, konusundan ya da ilk satırından adlandırılmış bir `.txt` dosyası olur. Paylaşımda dosya da
+  varsa metin açıklama sayılır ve ayrıca kaydedilmez.
+- **Son kaydedilenler:** son 30 kayıt; dokununca dosya açılır. *Listeyi temizle* dosyaları silmez.
+
 ## Tarayıcılar indirirken neden paylaşım açılıyor?
 
 Tarayıcıda bir bağlantıya dokununca dosya bazen indirilmek yerine açılıyor ya da paylaşım menüsü
@@ -59,6 +77,8 @@ paylaşmayı öneriyorsa, paylaş › **Kaydet** yolu her zaman çalışır.
 - `core/SaveEngine`: ad belirleme, kopyalama, hata sınıflandırma. Android'den bağımsız,
   JVM birim testleriyle sınanır (`./gradlew testDebugUnitTest`).
 - Ad yoksa `kaydet_YYYYAAGG_SSDDss.uzantı`; uzantıyı MIME türünden alır.
+- Klasör seçimi ve "her seferinde sor" Android'in Storage Access Framework'üyle çalışır; izinler
+  kalıcı alınır, artık gerekmeyenler bırakılır.
 - Güvenlik: yalnızca başka uygulamaların `content://` adresleri kabul edilir (`file://` ve
   uygulamanın kendi dosyaları reddedilir).
 

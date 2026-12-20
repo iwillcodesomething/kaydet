@@ -6,7 +6,7 @@
     <string name="direct_share_long">İndirilenler/Kaydet klasörüne kaydet</string>
 
     <string name="share_no_file">Bu paylaşımda kaydedilecek bir dosya yok.</string>
-    <string name="share_no_file_text">Bu paylaşım bir dosya değil, metin. Metni .txt olarak kaydetme bir sonraki sürümde gelecek.</string>
+    <string name="share_text_disabled">Bu paylaşım bir dosya değil, metin. Metni .txt olarak kaydetmek için uygulama ekranında ilgili ayarı açın.</string>
 
     <string name="ch_progress">Kaydetme ilerlemesi</string>
     <string name="ch_result">Kaydetme sonucu</string>
@@ -14,20 +14,36 @@
     <string name="cancel">İptal</string>
     <string name="cancelled">Kaydetme iptal edildi.</string>
     <string name="saved_one">Kaydedildi</string>
-    <string name="saved_where">İndirilenler/Kaydet/%1$s</string>
     <string name="saved_many">%1$d dosya kaydedildi</string>
     <string name="saved_partial">%1$d/%2$d dosya kaydedildi</string>
     <string name="failed_title">Kaydedilemedi</string>
     <string name="open">Aç</string>
     <string name="open_folder">İndirilenler</string>
+    <string name="open_recent">Son kaydedilenler</string>
     <string name="open_no_app">Bu dosyayı açacak bir uygulama yok. İndirilenler açılıyor.</string>
     <string name="open_downloads_failed">İndirilenler açılamadı. Dosyalarım uygulamasında Download/Kaydet klasörüne bakın.</string>
 
-    <string name="main_howto">Herhangi bir uygulamada bir dosyayı paylaşın ve listeden Kaydet\'i seçin. Dosya, adı ve uzantısı korunarak İndirilenler/Kaydet klasörüne kaydedilir. Depolama izni ve internet izni gerekmez.</string>
+    <string name="main_howto">Herhangi bir uygulamada bir dosyayı ya da metni paylaşın ve listeden Kaydet\'i seçin. Dosya, adı ve uzantısı korunarak aşağıda seçtiğiniz yere kaydedilir. Depolama izni ve internet izni gerekmez.</string>
+    <string name="settings_where">Nereye kaydedilsin?</string>
+    <string name="mode_downloads">İndirilenler/Kaydet (önerilen)</string>
+    <string name="mode_folder_set">Seçtiğim klasör: %1$s</string>
+    <string name="mode_folder_unset">Seçtiğim bir klasör…</string>
+    <string name="mode_ask">Her seferinde sor</string>
+    <string name="mode_ask_hint">Her seferinde sor: tek dosyada \"Farklı kaydet\" ekranı açılır, adı da değiştirebilirsiniz. Birden çok dosyada klasör seçilir. Android, İndirilenler\'in kendisini klasör olarak seçtirmez; içinde bir alt klasör seçin.</string>
+    <string name="folder_change">Klasörü değiştir</string>
+    <string name="folder_root">Dahili depolama</string>
+    <string name="folder_lost">Seçili klasöre erişim kalmadı; İndirilenler/Kaydet\'e kaydediliyor. Klasörü uygulamadan yeniden seçebilirsiniz.</string>
+    <string name="folder_failed">Bu klasör kullanılamadı. Başka bir klasör seçin.</string>
+    <string name="ask_no_picker">Dosya seçici açılamadı; İndirilenler/Kaydet\'e kaydediliyor.</string>
+    <string name="settings_save_text">Paylaşılan metni .txt dosyası olarak kaydet</string>
+    <string name="settings_notifications">Bildirimler</string>
+    <string name="recent_title">Son kaydedilenler</string>
+    <string name="recent_empty">Henüz bir şey kaydedilmedi.</string>
+    <string name="recent_clear">Listeyi temizle</string>
     <string name="main_notif_on">Bildirimler açık: kaydedince \"Kaydedildi · Aç\" bildirimi gelir.</string>
     <string name="main_notif_off">Bildirimler kapalı: kaydedince yalnızca kısa bir yazı görünür. İsterseniz açabilirsiniz.</string>
     <string name="main_pin_tip">İpucu: Paylaşım menüsünde Kaydet\'e uzun basıp Sabitle\'yi seçerseniz listenin başında durur.</string>
     <string name="main_allow_notifications">Bildirimlere izin ver</string>
-    <string name="main_open_folder">Kaydedilenleri göster</string>
+    <string name="main_open_folder">İndirilenler\'i aç</string>
     <string name="main_version">Sürüm %1$s</string>
 </resources>

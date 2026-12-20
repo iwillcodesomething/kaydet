@@ -64,7 +64,7 @@ class Notifier(private val context: Context) {
         nm.notify(PROGRESS_ID, progress(p, cancel))
     }
 
-    fun showResult(results: List<SaveResult>) {
+    fun showResult(results: List<SaveResult>, describe: (String) -> String, opensDownloads: Boolean) {
         val ok = results.filterIsInstance<SaveResult.Success>()
         val failed = results.filterIsInstance<SaveResult.Failure>()
         if (ok.isEmpty() && failed.all { it.reason == FailReason.CANCELLED }) {
@@ -82,7 +82,7 @@ class Notifier(private val context: Context) {
             failed.isEmpty() && ok.size == 1 -> {
                 val s = ok.first()
                 title = context.getString(R.string.saved_one)
-                text = context.getString(R.string.saved_where, s.saved.name)
+                text = describe(s.saved.name)
                 val open = openIntent(id, s.saved.handle as? Uri, s.mime)
                 b.setContentIntent(open)
                 b.addAction(Notification.Action.Builder(null, context.getString(R.string.open), open).build())
@@ -90,9 +90,9 @@ class Notifier(private val context: Context) {
             failed.isEmpty() -> {
                 title = context.getString(R.string.saved_many, ok.size)
                 text = ok.joinToString(", ") { it.saved.name }
-                val folder = openIntent(id, null, null)
+                val folder = folderIntent(id, opensDownloads)
                 b.setContentIntent(folder)
-                b.addAction(Notification.Action.Builder(null, context.getString(R.string.open_folder), folder).build())
+                b.addAction(Notification.Action.Builder(null, folderLabel(opensDownloads), folder).build())
             }
             ok.isEmpty() -> {
                 title = context.getString(R.string.failed_title)
@@ -101,9 +101,9 @@ class Notifier(private val context: Context) {
             else -> {
                 title = context.getString(R.string.saved_partial, ok.size, results.size)
                 text = failed.joinToString("\n") { describe(it) }
-                val folder = openIntent(id, null, null)
+                val folder = folderIntent(id, opensDownloads)
                 b.setContentIntent(folder)
-                b.addAction(Notification.Action.Builder(null, context.getString(R.string.open_folder), folder).build())
+                b.addAction(Notification.Action.Builder(null, folderLabel(opensDownloads), folder).build())
             }
         }
         b.setContentTitle(title).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
@@ -118,6 +118,16 @@ class Notifier(private val context: Context) {
 
     private fun describe(f: SaveResult.Failure): String =
         (f.nameHint?.let { "$it: " } ?: "") + f.reason.message
+
+    /** İndirilenler'e kaydedildiyse onu, başka klasöre kaydedildiyse uygulamadaki son kaydedilenler listesini açar. */
+    private fun folderIntent(requestCode: Int, opensDownloads: Boolean): PendingIntent {
+        if (opensDownloads) return openIntent(requestCode, null, null)
+        val i = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(context, requestCode, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    private fun folderLabel(opensDownloads: Boolean) =
+        context.getString(if (opensDownloads) R.string.open_folder else R.string.open_recent)
 
     private fun openIntent(requestCode: Int, uri: Uri?, mime: String?): PendingIntent {
         val i = Intent(context, OpenActivity::class.java)
