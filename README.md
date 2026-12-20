@@ -26,6 +26,14 @@ tarayıcıda çalışır. Kurulum ve deneme adımları: [docs/S25-DENEME.md](doc
 2. Listeden **Kaydet**'i seçin.
 3. Dosya *Dosyalarım › İndirilenler › Kaydet* altında. Bildirimdeki **Aç** ile hemen açabilirsiniz.
 
+### Paylaşım menüsünde en üste almak
+
+- **Doğrudan paylaşım satırı:** Kaydet'i bir kez kullandıktan (ya da uygulamayı bir kez açtıktan)
+  sonra paylaşım menüsünün en üstündeki kişiler/kısayollar satırında **İndirilenler'e kaydet**
+  görünür. Android bu satırı kullanım sıklığına göre sıralar; sık kullandıkça öne gelir.
+- **One UI'da sabitleme:** Paylaşım menüsünde **Kaydet** simgesine uzun basın ve **Sabitle**'yi
+  seçin. Kaydet artık uygulama listesinin başında durur. Sabitlemeyi kaldırmak için yine uzun basın.
+
 Bildirim izni vermezseniz uygulama yine çalışır; sonucu kısa bir yazıyla (Toast) gösterir.
 İzni uygulama ekranındaki **Bildirimlere izin ver** düğmesiyle verebilirsiniz.
 

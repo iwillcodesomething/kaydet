@@ -38,6 +38,8 @@ class ShareActivity : Activity() {
             return
         }
         SaveService.start(this, uris, intent.type)
+        // Doğrudan paylaşım satırındaki kısayolu güncel tut ve kullanımını bildir.
+        DirectShare.publish(this)
     }
 
     /** Paylaşan uygulamalar dosyayı EXTRA_STREAM'e, ClipData'ya ya da ikisine birden koyar. */
