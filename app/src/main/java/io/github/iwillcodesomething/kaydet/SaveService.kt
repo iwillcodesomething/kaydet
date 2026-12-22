@@ -123,7 +123,11 @@ class SaveService : Service() {
         val destination: Destination
         try {
             destination = buildDestination(job.dest)
-            val engine = SaveEngine(destination, Mime::extFor, Mime::mimeFor)
+            val engine = SaveEngine(
+                destination, Mime::extFor, Mime::mimeFor,
+                duplicates = HashIndex(this),
+                policy = Settings(this).duplicatePolicy,
+            )
             val sources = mutableListOf<SourceFile>()
             job.uris.mapTo(sources) { UriSource(contentResolver, it, job.mime) }
             job.text?.let { sources.add(TextFileSource(File(it.path), it.name)) }

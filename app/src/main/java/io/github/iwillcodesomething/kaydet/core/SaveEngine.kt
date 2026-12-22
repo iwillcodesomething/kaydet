@@ -4,6 +4,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.MessageDigest
 import java.util.Date
 
 /** Paylaşılan bir öğe hakkında kaynağın verdiği bilgiler (hepsi eksik olabilir). */
@@ -49,7 +50,10 @@ enum class FailReason(val message: String) {
 }
 
 sealed class SaveResult {
-    data class Success(val saved: Saved, val bytes: Long, val mime: String) : SaveResult()
+    /** [duplicateOf]: "sor" kuralında, aynı içerikte daha önce kaydedilmiş dosya. */
+    data class Success(val saved: Saved, val bytes: Long, val mime: String, val duplicateOf: KnownFile? = null) : SaveResult()
+    /** "Kaydetme" kuralında aynı dosya zaten kayıtlı olduğu için kaydedilmedi. */
+    data class Skipped(val name: String, val existing: KnownFile) : SaveResult()
     data class Failure(val nameHint: String?, val reason: FailReason, val detail: String?) : SaveResult()
 }
 
@@ -68,6 +72,8 @@ class SaveEngine(
     private val mimeForExt: (String) -> String?,
     private val now: () -> Date = { Date() },
     private val bufferSize: Int = 256 * 1024,
+    private val duplicates: DuplicateIndex? = null,
+    private val policy: DuplicatePolicy = DuplicatePolicy.SAVE,
 ) {
 
     fun saveAll(
@@ -130,6 +136,8 @@ class SaveEngine(
         }
 
         var copied = 0L
+        // Kopyalarken SHA-256 da hesaplanır; dosya ikinci kez okunmaz.
+        val digest = if (duplicates != null) MessageDigest.getInstance("SHA-256") else null
         try {
             input.use { ins ->
                 target.openOutput().use { out ->
@@ -144,13 +152,21 @@ class SaveEngine(
                         }
                         if (n < 0) break
                         out.write(buf, 0, n)
+                        digest?.update(buf, 0, n)
                         copied += n
                         onProgress(Progress(index, count, name, copied, info.size))
                     }
                 }
             }
+            val hash = digest?.digest()?.joinToString("") { "%02x".format(it) }
+            val match = if (hash != null) duplicates?.find(copied, hash) else null
+            if (match != null && policy == DuplicatePolicy.SKIP) {
+                target.abortQuietly()
+                return SaveResult.Skipped(name, match)
+            }
             val saved = target.commit()
-            return SaveResult.Success(saved, copied, mime)
+            if (hash != null) duplicates?.record(KnownFile(copied, hash, saved.name, saved.handle, destination.describe(saved.name)))
+            return SaveResult.Success(saved, copied, mime, duplicateOf = match.takeIf { policy == DuplicatePolicy.ASK })
         } catch (e: Exception) {
             target.abortQuietly()
             val reason = when (e) {

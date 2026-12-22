@@ -58,6 +58,11 @@ Bildirim izni vermezseniz uygulama yine çalışır; sonucu kısa bir yazıyla (
   *Paylaşan uygulamaya göre* seçilirse WhatsApp, Chrome gibi uygulama adıyla klasörlenir; uygulama
   anlaşılamazsa dosya ana klasöre gider. "Her seferinde sor"da uygulanmaz. Kapalıyken davranış
   önceki sürümlerle aynıdır.
+- **Aynı dosya zaten kayıtlıysa:** *Yine kaydet* (varsayılan, yeni ada "(1)" eklenir), *Kaydetme,
+  haber ver* ya da *Kaydet, bildirimde sor* ("Yeni kopyayı sil" ve "Öncekini aç" düğmeleriyle).
+  Aynı dosya: Kaydet'in daha önce kaydettiği, hâlâ duran ve boyutu ile SHA-256 özeti birebir aynı
+  olan dosya. Özet kopyalama sırasında hesaplanır; dosya ikinci kez okunmaz. Ölçüm: 500 MB'ta
+  özet hesabı sunucu işlemcisinde ~0,4 sn ekledi; S25+'ta tahminen 0,3-0,8 sn (telefonda ölçülmedi).
 - **Paylaşılan metni .txt olarak kaydet:** açıkken bir not ya da bağlantı paylaşıp Kaydet'i seçince
   metin, konusundan ya da ilk satırından adlandırılmış bir `.txt` dosyası olur. Paylaşımda dosya da
   varsa metin açıklama sayılır ve ayrıca kaydedilmez.
