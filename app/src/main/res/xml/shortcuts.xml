@@ -5,4 +5,36 @@
         <data android:mimeType="*/*" />
         <category android:name="io.github.iwillcodesomething.kaydet.category.SAVE_TARGET" />
     </share-target>
+
+    <!-- Uygulama simgesine uzun basınca çıkan kısayollar. -->
+    <shortcut
+        android:shortcutId="clipboard"
+        android:icon="@drawable/ic_shortcut_clipboard"
+        android:shortcutShortLabel="@string/sc_clip_short"
+        android:shortcutLongLabel="@string/sc_clip_long">
+        <intent
+            android:action="io.github.iwillcodesomething.kaydet.SAVE_CLIPBOARD"
+            android:targetPackage="io.github.iwillcodesomething.kaydet"
+            android:targetClass="io.github.iwillcodesomething.kaydet.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="downloads"
+        android:icon="@drawable/ic_shortcut_folder"
+        android:shortcutShortLabel="@string/sc_downloads_short"
+        android:shortcutLongLabel="@string/sc_downloads_long">
+        <intent
+            android:action="io.github.iwillcodesomething.kaydet.OPEN_DOWNLOADS"
+            android:targetPackage="io.github.iwillcodesomething.kaydet"
+            android:targetClass="io.github.iwillcodesomething.kaydet.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="recent"
+        android:icon="@drawable/ic_shortcut_recent"
+        android:shortcutShortLabel="@string/sc_recent_short"
+        android:shortcutLongLabel="@string/sc_recent_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.iwillcodesomething.kaydet"
+            android:targetClass="io.github.iwillcodesomething.kaydet.MainActivity" />
+    </shortcut>
 </shortcuts>
