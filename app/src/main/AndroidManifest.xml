@@ -4,6 +4,8 @@
     <!-- Kurulumda otomatik verilen izinler; kullanıcıya soru sormaz. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Büyük kopyalarda ekran kapanınca işlemcinin uyumaması için; soru sormaz. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Yalnızca uygulama ekranındaki "Bildirimlere izin ver" düğmesiyle istenir. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- INTERNET izni bilerek YOK. Depolama izni de gerekmiyor (MediaStore). -->
@@ -55,6 +57,15 @@
             android:name=".AskActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Yedek: servis ekransız aktiviteden başlatılamazsa bir an görünüp başlatır. -->
+        <activity
+            android:name=".StartActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 

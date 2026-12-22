@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import io.github.iwillcodesomething.kaydet.core.Destination
 import io.github.iwillcodesomething.kaydet.core.Progress
@@ -40,6 +41,15 @@ class SaveService : Service() {
         super.onCreate()
         executor = Executors.newSingleThreadExecutor()
         notifier = Notifier(this)
+        // Önceki bir kopyalama yarıda kaldıysa (telefon kapandı, uygulama öldürüldü) kalan yarım dosyaları temizle.
+        executor.execute { DownloadsDestination.cleanupStalePending(contentResolver) }
+    }
+
+    /** Android 15: dataSync servislerinin günlük süresi dolunca sistem bunu çağırır; hemen durmalıyız. */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        cancelRequested = true
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -89,6 +99,10 @@ class SaveService : Service() {
 
     private fun runJob(job: Job) {
         cancelRequested = false
+        // Ekran kapanınca işlemci uyumasın diye büyük kopyalarda kısa süreli uyanık tutma.
+        val wake = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kaydet:copy")
+            .apply { setReferenceCounted(false); acquire(60 * 60 * 1000L) }
         val results: List<SaveResult>
         val destination: Destination
         try {
@@ -112,6 +126,7 @@ class SaveService : Service() {
             recordRecent(job, destination, results)
             notifier.showResult(results, destination::describe, opensDownloads = job.dest.mode == DestSpec.DOWNLOADS)
         } finally {
+            if (wake.isHeld) wake.release()
             job.text?.let { File(it.path).delete() }
             main.post {
                 pendingJobs--
@@ -157,7 +172,27 @@ class SaveService : Service() {
         private const val EXTRA_TEXT_PATH = "text_path"
         private const val EXTRA_TEXT_NAME = "text_name"
 
+        /** Testlerde değiştirilebilir: ön plan servisini başlatan çağrı. */
+        internal var launcher: (Context, Intent) -> Unit = { c, i -> c.startForegroundService(i) }
+
+        /**
+         * Servisi başlatır. Sistem arka plandan başlatmayı reddederse (Android 12+ kısıtı)
+         * kısa süre görünen bir aktivite üzerinden yeniden dener.
+         */
         fun start(context: Context, uris: List<Uri>, mime: String?, dest: DestSpec, text: TextSpec?) {
+            val intent = buildIntent(context, uris, mime, dest, text)
+            try {
+                launcher(context, intent)
+            } catch (e: IllegalStateException) {
+                // ForegroundServiceStartNotAllowedException da bir IllegalStateException'dır.
+                context.startActivity(
+                    Intent(intent).setClass(context, StartActivity::class.java).setAction(null)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+        }
+
+        fun buildIntent(context: Context, uris: List<Uri>, mime: String?, dest: DestSpec, text: TextSpec?): Intent {
             val intent = Intent(context, SaveService::class.java)
                 .setAction(ACTION_SAVE)
                 .putExtra(EXTRA_MIME, mime)
@@ -170,7 +205,7 @@ class SaveService : Service() {
                 intent.clipData = clip
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startForegroundService(intent)
+            return intent
         }
     }
 }
