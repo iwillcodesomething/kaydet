@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import io.github.iwillcodesomething.kaydet.core.RecentCodec
 import io.github.iwillcodesomething.kaydet.core.RecentEntry
+import io.github.iwillcodesomething.kaydet.core.SmartMode
 
 enum class SaveMode { DOWNLOADS, FOLDER, ASK }
 
@@ -28,6 +29,11 @@ class Settings(context: Context) {
     var lastAskFolder: Uri?
         get() = prefs.getString("last_ask_folder", null)?.let(Uri::parse)
         set(v) = prefs.edit().putString("last_ask_folder", v?.toString()).apply()
+
+    /** Akıllı klasörleme (varsayılan kapalı). "Her seferinde sor"da uygulanmaz. */
+    var smartMode: SmartMode
+        get() = runCatching { SmartMode.valueOf(prefs.getString("smart", null) ?: "OFF") }.getOrDefault(SmartMode.OFF)
+        set(v) = prefs.edit().putString("smart", v.name).apply()
 
     var saveText: Boolean
         get() = prefs.getBoolean("save_text", true)

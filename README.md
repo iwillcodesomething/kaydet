@@ -50,6 +50,11 @@ Bildirim izni vermezseniz uygulama yine çalışır; sonucu kısa bir yazıyla (
     birden çok dosyada klasör seçici açılır. Seçici bir dahaki sefere son klasörde açılır.
     Android, İndirilenler klasörünün kendisini klasör olarak seçtirmez; içinde bir alt klasör seçin
     ya da oluşturun. Tek dosyada bu kısıt yoktur.
+- **Alt klasörlere ayır (varsayılan kapalı):** *Türe göre* seçilirse dosyalar kaydetme yerinin
+  içinde Resimler, Videolar, Sesler, Belgeler, Arşivler, Uygulamalar ya da Diğer klasörüne gider.
+  *Paylaşan uygulamaya göre* seçilirse WhatsApp, Chrome gibi uygulama adıyla klasörlenir; uygulama
+  anlaşılamazsa dosya ana klasöre gider. "Her seferinde sor"da uygulanmaz. Kapalıyken davranış
+  önceki sürümlerle aynıdır.
 - **Paylaşılan metni .txt olarak kaydet:** açıkken bir not ya da bağlantı paylaşıp Kaydet'i seçince
   metin, konusundan ya da ilk satırından adlandırılmış bir `.txt` dosyası olur. Paylaşımda dosya da
   varsa metin açıklama sayılır ve ayrıca kaydedilmez.

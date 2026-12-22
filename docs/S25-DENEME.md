@@ -47,6 +47,14 @@ Her denemede sonucu *Dosyalarım › İndirilenler › Kaydet* klasöründe kont
 | 24 | Kopyalama sürerken uygulamayı son uygulamalardan kaydırıp kapatın, sonra tekrar kaydedin | Yarım dosya en geç bir saat sonra temizlenir; yeni kayıt sorunsuz |
 | 25 | Dosyalarım ya da bir dosya yöneticisinden bir ses dosyası paylaşın | Orijinal adıyla kaydedilir |
 
+### 0.6.0 ek denemeler (akıllı klasörleme)
+
+| # | Ne yapılır | Beklenen |
+|---|---|---|
+| 26 | Kaydet'i açın › Alt klasörlere ayır › Türe göre; bir foto ve bir PDF kaydedin | Download/Kaydet/Resimler ve Download/Kaydet/Belgeler'e gider |
+| 27 | Paylaşan uygulamaya göre; WhatsApp'tan bir dosya kaydedin | Download/Kaydet/WhatsApp'a gider (uygulama anlaşılamazsa Download/Kaydet'e) |
+| 28 | Ayar "Ayırma"dayken bir dosya kaydedin | 0.5.0'daki gibi doğrudan Download/Kaydet'e gider |
+
 ## 3. Sorun çıkarsa
 
 Hangi adımda, hangi uygulamadan paylaşırken ve ekranda ne yazdığını bildirin. Ekran görüntüsü
