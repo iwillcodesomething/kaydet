@@ -230,7 +230,7 @@ class TreeDestination(
         val doc = DocumentsContract.createDocument(resolver, parent, mime, name)
             ?: throw IllegalStateException("Klasörde dosya oluşturulamadı")
         names.add(name)
-        return DocumentTarget(resolver, doc, name, deleteOnAbort = true)
+        return DocumentTarget(resolver, doc, name, deleteOnAbort = true, folder = parent)
     }
 }
 
@@ -249,6 +249,7 @@ private class DocumentTarget(
     private val doc: Uri,
     private val requestedName: String,
     private val deleteOnAbort: Boolean,
+    private val folder: Uri? = null,
 ) : PendingTarget {
     override fun openOutput(): OutputStream {
         // "wt" mevcut içeriği siler; bazı sağlayıcılar yalnızca "w" kabul eder.
@@ -269,7 +270,7 @@ private class DocumentTarget(
         } catch (_: Exception) {
             null
         } ?: requestedName
-        return Saved(finalName, doc)
+        return Saved(finalName, doc, folder)
     }
 
     override fun abort() {

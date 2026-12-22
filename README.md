@@ -13,6 +13,9 @@ telefonun **İndirilenler/Kaydet** klasörüne kaydedilir. Ekran açılmaz, soru
 - Paylaşılan metni (not, bağlantı) `.txt` dosyası olarak kaydeder (ayardan kapatılabilir).
 - Kaydetme yeri seçilebilir: İndirilenler/Kaydet, kendi seçtiğiniz bir klasör ya da her seferinde sor.
 - Uygulama ekranında son 30 kaydedilenin listesi; dokununca açılır.
+- Sonuç bildiriminde hızlı eylemler: **Yeniden adlandır** (bildirimin içinden yazarak; uzantı
+  yazılmazsa eskisi korunur), **Klasörde göster** ve **Geri al**. Geri al yalnızca Kaydet'in o an
+  kaydettiği dosyaları siler; başka hiçbir dosyaya dokunmaz.
 
 Android 10 ve üstü gerekir. Galaxy S25+ (One UI) hedeflenerek yazıldı.
 

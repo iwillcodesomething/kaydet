@@ -33,8 +33,11 @@ interface PendingTarget {
     fun abort()
 }
 
-/** Kaydedilen dosya: [handle] Android'de dosyanın content:// URI'sidir. */
-data class Saved(val name: String, val handle: Any?)
+/**
+ * Kaydedilen dosya: [handle] Android'de dosyanın content:// URI'sidir; [folder] biliniyorsa
+ * içinde bulunduğu klasörün adresi ("klasörde göster" için).
+ */
+data class Saved(val name: String, val handle: Any?, val folder: Any? = null)
 
 enum class FailReason(val message: String) {
     NO_ACCESS("Paylaşan uygulama dosyaya erişim izni vermedi."),

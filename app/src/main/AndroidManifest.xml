@@ -77,6 +77,11 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- Bildirimdeki "Yeniden adlandır" ve "Geri al". Dışa kapalı. -->
+        <receiver
+            android:name=".ActionReceiver"
+            android:exported="false" />
+
         <service
             android:name=".SaveService"
             android:exported="false"

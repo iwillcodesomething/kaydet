@@ -55,6 +55,14 @@ Her denemede sonucu *Dosyalarım › İndirilenler › Kaydet* klasöründe kont
 | 27 | Paylaşan uygulamaya göre; WhatsApp'tan bir dosya kaydedin | Download/Kaydet/WhatsApp'a gider (uygulama anlaşılamazsa Download/Kaydet'e) |
 | 28 | Ayar "Ayırma"dayken bir dosya kaydedin | 0.5.0'daki gibi doğrudan Download/Kaydet'e gider |
 
+### 0.7.0 ek denemeler (bildirim eylemleri)
+
+| # | Ne yapılır | Beklenen |
+|---|---|---|
+| 29 | Bir PDF kaydedin › bildirimde **Yeniden adlandır** › "Aralık faturası" yazıp gönderin | Dosya "Aralık faturası.pdf" olur; son kaydedilenler listesi de güncellenir |
+| 30 | Bildirimde **Klasörde göster** | Dosyanın klasörü açılır (açılamazsa İndirilenler) |
+| 31 | 3 foto kaydedin › bildirimde **Geri al** | "Geri alındı: 3 dosya silindi"; başka dosya silinmez |
+
 ## 3. Sorun çıkarsa
 
 Hangi adımda, hangi uygulamadan paylaşırken ve ekranda ne yazdığını bildirin. Ekran görüntüsü

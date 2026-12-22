@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -64,7 +65,7 @@ class Notifier(private val context: Context) {
         nm.notify(PROGRESS_ID, progress(p, cancel))
     }
 
-    fun showResult(results: List<SaveResult>, describe: (String) -> String, opensDownloads: Boolean) {
+    fun showResult(results: List<SaveResult>, describe: (String) -> String, opensDownloads: Boolean, kind: String = "ms") {
         val ok = results.filterIsInstance<SaveResult.Success>()
         val failed = results.filterIsInstance<SaveResult.Failure>()
         if (ok.isEmpty() && failed.all { it.reason == FailReason.CANCELLED }) {
@@ -81,18 +82,25 @@ class Notifier(private val context: Context) {
         when {
             failed.isEmpty() && ok.size == 1 -> {
                 val s = ok.first()
+                val uri = s.saved.handle as? Uri
                 title = context.getString(R.string.saved_one)
                 text = describe(s.saved.name)
-                val open = openIntent(id, s.saved.handle as? Uri, s.mime)
-                b.setContentIntent(open)
-                b.addAction(Notification.Action.Builder(null, context.getString(R.string.open), open).build())
+                // Bildirime dokunmak dosyayı açar; düğmeler: yeniden adlandır, klasörde göster, geri al.
+                b.setContentIntent(openIntent(id, uri, s.mime))
+                if (uri != null) {
+                    b.addAction(renameAction(id, uri, s.saved.name, s.mime, kind))
+                    b.addAction(Notification.Action.Builder(null, context.getString(R.string.show_in_folder),
+                        showFolderIntent(id, s.saved.folder as? Uri, opensDownloads)).build())
+                    b.addAction(undoAction(id, listOf(uri), kind))
+                }
             }
             failed.isEmpty() -> {
                 title = context.getString(R.string.saved_many, ok.size)
                 text = ok.joinToString(", ") { it.saved.name }
-                val folder = folderIntent(id, opensDownloads)
+                val folder = showFolderIntent(id, ok.first().saved.folder as? Uri, opensDownloads)
                 b.setContentIntent(folder)
-                b.addAction(Notification.Action.Builder(null, folderLabel(opensDownloads), folder).build())
+                b.addAction(Notification.Action.Builder(null, context.getString(R.string.show_in_folder), folder).build())
+                b.addAction(undoAction(id, ok.mapNotNull { it.saved.handle as? Uri }, kind))
             }
             ok.isEmpty() -> {
                 title = context.getString(R.string.failed_title)
@@ -101,9 +109,10 @@ class Notifier(private val context: Context) {
             else -> {
                 title = context.getString(R.string.saved_partial, ok.size, results.size)
                 text = failed.joinToString("\n") { describe(it) }
-                val folder = folderIntent(id, opensDownloads)
+                val folder = showFolderIntent(id, ok.first().saved.folder as? Uri, opensDownloads)
                 b.setContentIntent(folder)
-                b.addAction(Notification.Action.Builder(null, folderLabel(opensDownloads), folder).build())
+                b.addAction(Notification.Action.Builder(null, context.getString(R.string.show_in_folder), folder).build())
+                b.addAction(undoAction(id, ok.mapNotNull { it.saved.handle as? Uri }, kind))
             }
         }
         b.setContentTitle(title).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
@@ -118,6 +127,55 @@ class Notifier(private val context: Context) {
 
     private fun describe(f: SaveResult.Failure): String =
         (f.nameHint?.let { "$it: " } ?: "") + f.reason.message
+
+    private fun renameAction(id: Int, uri: Uri, name: String, mime: String, kind: String): Notification.Action {
+        val i = Intent(context, ActionReceiver::class.java).setAction(ActionReceiver.ACTION_RENAME)
+            .putExtra(ActionReceiver.EXTRA_NOTIF_ID, id)
+            .putExtra(ActionReceiver.EXTRA_KIND, kind)
+            .putExtra(ActionReceiver.EXTRA_NAME, name)
+            .putExtra(ActionReceiver.EXTRA_MIME, mime)
+            .putStringArrayListExtra(ActionReceiver.EXTRA_URIS, arrayListOf(uri.toString()))
+        // Yazılan metni alabilmek için MUTABLE gerekir; hedef açıkça bizim alıcımız.
+        val pi = PendingIntent.getBroadcast(context, id * 10 + 1, i, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val input = RemoteInput.Builder(ActionReceiver.KEY_NEW_NAME)
+            .setLabel(context.getString(R.string.rename_hint, name))
+            .build()
+        return Notification.Action.Builder(null, context.getString(R.string.rename), pi).addRemoteInput(input).build()
+    }
+
+    private fun undoAction(id: Int, uris: List<Uri>, kind: String): Notification.Action {
+        val i = Intent(context, ActionReceiver::class.java).setAction(ActionReceiver.ACTION_UNDO)
+            .putExtra(ActionReceiver.EXTRA_NOTIF_ID, id)
+            .putExtra(ActionReceiver.EXTRA_KIND, kind)
+            .putStringArrayListExtra(ActionReceiver.EXTRA_URIS, ArrayList(uris.map { it.toString() }))
+        val pi = PendingIntent.getBroadcast(context, id * 10 + 2, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return Notification.Action.Builder(null, context.getString(R.string.undo), pi).build()
+    }
+
+    /** Seçilen klasördeyse o klasörü, İndirilenler'deyse İndirilenler'i, değilse son kaydedilenleri açar. */
+    private fun showFolderIntent(requestCode: Int, folder: Uri?, opensDownloads: Boolean): PendingIntent {
+        if (folder == null) return folderIntent(requestCode, opensDownloads)
+        val i = Intent(context, OpenActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .setDataAndType(folder, android.provider.DocumentsContract.Document.MIME_TYPE_DIR)
+        return PendingIntent.getActivity(context, requestCode * 10 + 3, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    /** Eylem sonrası kısa bildirim (yeniden adlandırıldı, geri alındı…). */
+    fun showSimple(id: Int, title: String, text: String?, openUri: Uri?, mime: String?, autoDismiss: Boolean = false) {
+        val b = Notification.Builder(context, CH_RESULT)
+            .setSmallIcon(R.drawable.ic_stat_save)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setContentTitle(title)
+        text?.let { b.setContentText(it) }
+        if (openUri != null) {
+            val open = openIntent(id, openUri, mime)
+            b.setContentIntent(open)
+            b.addAction(Notification.Action.Builder(null, context.getString(R.string.open), open).build())
+        }
+        if (autoDismiss) b.setTimeoutAfter(5000)
+        if (nm.areNotificationsEnabled()) nm.notify(id, b.build()) else toast(listOfNotNull(title, text).joinToString("\n"))
+    }
 
     /** İndirilenler'e kaydedildiyse onu, başka klasöre kaydedildiyse uygulamadaki son kaydedilenler listesini açar. */
     private fun folderIntent(requestCode: Int, opensDownloads: Boolean): PendingIntent {
