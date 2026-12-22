@@ -145,7 +145,15 @@ class MainActivity : Activity() {
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         side.addView(text(getString(R.string.main_version, version), 13f))
 
-        setContentView(layoutFor(resources.configuration.screenWidthDp, column, side))
+        val root = layoutFor(resources.configuration.screenWidthDp, column, side)
+        enlargeTouchTargets(root)
+        setContentView(root)
+    }
+
+    /** Erişilebilirlik: tüm düğme, seçim ve onay kutuları en az 48 dp yüksekliğinde. */
+    private fun enlargeTouchTargets(v: View) {
+        if (v is android.widget.CompoundButton || v is Button) (v as android.widget.TextView).minHeight = dp(48)
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) enlargeTouchTargets(v.getChildAt(i))
     }
 
     /**
@@ -217,8 +225,19 @@ class MainActivity : Activity() {
             val ago = DateUtils.getRelativeTimeSpanString(e.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
             recentBox.addView(text("${e.name}\n${e.location} · $ago", 14f).apply {
                 isClickable = true
+                isFocusable = true
+                minHeight = dp(48)
                 setBackgroundResource(android.R.drawable.list_selector_background)
+                contentDescription = getString(R.string.a11y_recent_item, e.name, e.location, ago)
                 setOnClickListener { open(Uri.parse(e.uri), e.mime) }
+                // TalkBack "iki kez dokunarak aç" desin.
+                accessibilityDelegate = object : View.AccessibilityDelegate() {
+                    override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                        super.onInitializeAccessibilityNodeInfo(host, info)
+                        info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(
+                            android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, getString(R.string.a11y_open_action)))
+                    }
+                }
             })
         }
     }
@@ -284,7 +303,12 @@ class MainActivity : Activity() {
         refresh()
     }
 
-    private fun header(s: String) = text(s, 18f).apply { setPadding(0, dp(20), 0, dp(4)) }
+    /** Bölüm başlığı: TalkBack'te "başlık" olarak okunur, başlıklar arasında atlanabilir. */
+    private fun header(s: String) = text(s, 18f).apply {
+        setPadding(0, dp(20), 0, dp(4))
+        isAccessibilityHeading = true
+        setTypeface(typeface, android.graphics.Typeface.BOLD)
+    }
 
     private fun text(s: String, sp: Float) = TextView(this).apply {
         text = s
@@ -295,6 +319,7 @@ class MainActivity : Activity() {
     private fun button(label: String, onClick: () -> Unit) = Button(this).apply {
         text = label
         isAllCaps = false
+        minHeight = dp(48) // dokunma hedefi en az 48 dp
         setOnClickListener { onClick() }
     }
 

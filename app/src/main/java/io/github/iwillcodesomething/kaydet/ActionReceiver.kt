@@ -52,7 +52,7 @@ class ActionReceiver : BroadcastReceiver() {
             ACTION_UNDO -> {
                 val n = SavedItems.delete(context, uris, kind)
                 if (n > 0) {
-                    notifier.showSimple(notifId, context.getString(R.string.undone, n), null, null, null, autoDismiss = true)
+                    notifier.showSimple(notifId, context.resources.getQuantityString(R.plurals.undone, n, n), null, null, null, autoDismiss = true)
                 } else {
                     notifier.showSimple(notifId, context.getString(R.string.undo_failed), null, null, null)
                 }

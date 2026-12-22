@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cihazın kendi (Samsung One UI) görünümü; açık/koyu temaya uyar. Harici kütüphane yok. -->
+    <style name="Theme.Kaydet" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:colorAccent">@color/launcher_bg</item>
+    </style>
+</resources>

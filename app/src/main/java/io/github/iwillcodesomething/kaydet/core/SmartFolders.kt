@@ -3,21 +3,24 @@ package io.github.iwillcodesomething.kaydet.core
 /** Akıllı klasörleme: dosyaları türe ya da paylaşan uygulamaya göre alt klasörlere ayırır. */
 enum class SmartMode { OFF, BY_TYPE, BY_APP }
 
+/** Türe göre klasörler. Klasörün görünen adı Android tarafında dile göre verilir. */
+enum class Category { IMAGES, VIDEOS, AUDIO, DOCUMENTS, ARCHIVES, APPS, OTHER }
+
 object SmartFolders {
 
-    /** Türe göre klasör adı. Uzantı ve MIME türünden karar verir. */
-    fun categoryFor(name: String, mime: String?): String {
+    /** Türe göre klasör. Uzantı ve MIME türünden karar verir. */
+    fun categoryFor(name: String, mime: String?): Category {
         val ext = FileNames.extensionOf(name)
         val m = (mime ?: ext?.let(MimeTable::mimeFor) ?: "").lowercase()
         return when {
-            ext == "apk" || m == "application/vnd.android.package-archive" -> "Uygulamalar"
-            m.startsWith("image/") -> "Resimler"
-            m.startsWith("video/") -> "Videolar"
-            m.startsWith("audio/") -> "Sesler"
-            ext in ARCHIVES || m in ARCHIVE_MIMES -> "Arşivler"
+            ext == "apk" || m == "application/vnd.android.package-archive" -> Category.APPS
+            m.startsWith("image/") -> Category.IMAGES
+            m.startsWith("video/") -> Category.VIDEOS
+            m.startsWith("audio/") -> Category.AUDIO
+            ext in ARCHIVES || m in ARCHIVE_MIMES -> Category.ARCHIVES
             ext in DOCS || m.startsWith("text/") || m == "application/pdf" || m.contains("officedocument") ||
-                m.contains("opendocument") || m == "application/msword" || m.startsWith("application/vnd.ms-") -> "Belgeler"
-            else -> "Diğer"
+                m.contains("opendocument") || m == "application/msword" || m.startsWith("application/vnd.ms-") -> Category.DOCUMENTS
+            else -> Category.OTHER
         }
     }
 

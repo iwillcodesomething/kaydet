@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">Kaydet</string>
+    <string name="direct_share_short">İndirilenler\'e kaydet</string>
+    <string name="direct_share_long">İndirilenler/Kaydet klasörüne kaydet</string>
+
+    <string name="share_no_file">Bu paylaşımda kaydedilecek bir dosya yok.</string>
+    <string name="share_text_disabled">Bu paylaşım bir dosya değil, metin. Metni .txt olarak kaydetmek için uygulama ekranında ilgili ayarı açın.</string>
+
+    <string name="ch_progress">Kaydetme ilerlemesi</string>
+    <string name="ch_result">Kaydetme sonucu</string>
+    <string name="saving">Kaydediliyor…</string>
+    <string name="cancel">İptal</string>
+    <string name="start_failed">Kaydetme başlatılamadı. Lütfen tekrar deneyin.</string>
+    <string name="cancelled">Kaydetme iptal edildi.</string>
+    <string name="saved_one">Kaydedildi</string>
+    <string name="failed_title">Kaydedilemedi</string>
+    <string name="open">Aç</string>
+    <string name="open_folder">İndirilenler</string>
+    <string name="open_recent">Son kaydedilenler</string>
+    <string name="show_in_folder">Klasörde göster</string>
+    <string name="rename">Yeniden adlandır</string>
+    <string name="rename_hint">Yeni ad (şu an: %1$s)</string>
+    <string name="renamed">Yeniden adlandırıldı</string>
+    <string name="rename_invalid">Bu ad kullanılamaz</string>
+    <string name="rename_failed">Ad değiştirilemedi</string>
+    <string name="undo">Geri al</string>
+    <string name="saved_duplicate">Kaydedildi, ama bu dosya zaten vardı</string>
+    <string name="duplicate_of">Önceki: %1$s</string>
+    <string name="open_previous">Öncekini aç</string>
+    <string name="delete_new_copy">Yeni kopyayı sil</string>
+    <string name="undo_failed">Geri alınamadı; dosya taşınmış ya da silinmiş olabilir.</string>
+    <string name="open_no_app">Bu dosyayı açacak bir uygulama yok. İndirilenler açılıyor.</string>
+    <string name="open_downloads_failed">İndirilenler açılamadı. Dosyalarım uygulamasında Download/Kaydet klasörüne bakın.</string>
+
+    <string name="main_howto">Herhangi bir uygulamada bir dosyayı ya da metni paylaşın ve listeden Kaydet\'i seçin. Dosya, adı ve uzantısı korunarak aşağıda seçtiğiniz yere kaydedilir. Depolama izni ve internet izni gerekmez.</string>
+    <string name="settings_where">Nereye kaydedilsin?</string>
+    <string name="mode_downloads">İndirilenler/Kaydet (önerilen)</string>
+    <string name="mode_folder_set">Seçtiğim klasör: %1$s</string>
+    <string name="mode_folder_unset">Seçtiğim bir klasör…</string>
+    <string name="mode_ask">Her seferinde sor</string>
+    <string name="mode_ask_hint">Her seferinde sor: tek dosyada \"Farklı kaydet\" ekranı açılır, adı da değiştirebilirsiniz. Birden çok dosyada klasör seçilir. Android, İndirilenler\'in kendisini klasör olarak seçtirmez; içinde bir alt klasör seçin.</string>
+    <string name="folder_change">Klasörü değiştir</string>
+    <string name="folder_root">Dahili depolama</string>
+    <string name="folder_lost">Seçili klasöre erişim kalmadı; İndirilenler/Kaydet\'e kaydediliyor. Klasörü uygulamadan yeniden seçebilirsiniz.</string>
+    <string name="folder_failed">Bu klasör kullanılamadı. Başka bir klasör seçin.</string>
+    <string name="ask_no_picker">Dosya seçici açılamadı; İndirilenler/Kaydet\'e kaydediliyor.</string>
+    <string name="smart_title">Alt klasörlere ayır</string>
+    <string name="smart_off">Ayırma (hepsi aynı klasöre)</string>
+    <string name="smart_type">Türe göre: Resimler, Videolar, Belgeler…</string>
+    <string name="smart_app">Paylaşan uygulamaya göre: WhatsApp, Chrome…</string>
+    <string name="smart_hint">Alt klasörler seçtiğiniz kaydetme yerinin içinde açılır. \"Her seferinde sor\"da uygulanmaz. Paylaşan uygulama anlaşılamazsa dosya ana klasöre gider.</string>
+    <string name="dup_title">Aynı dosya zaten kayıtlıysa</string>
+    <string name="dup_save">Yine kaydet (yeni ada \"(1)\" eklenir)</string>
+    <string name="dup_skip">Kaydetme, haber ver</string>
+    <string name="dup_ask">Kaydet, bildirimde sor</string>
+    <string name="dup_hint">Aynı dosya: Kaydet\'in daha önce kaydettiği, hâlâ duran ve içeriği birebir aynı dosya (boyut ve SHA-256 özeti). Özet kopyalarken hesaplanır, dosya ikinci kez okunmaz.</string>
+    <string name="tile_label">Kaydet</string>
+    <string name="tile_subtitle">Panodakini kaydet</string>
+    <string name="clip_file">Panodaki dosya kaydedilsin mi?</string>
+    <string name="clip_text">Panodaki metin .txt olarak kaydedilsin mi?</string>
+    <string name="clip_empty">Panoda kaydedilecek bir şey yok.</string>
+    <string name="clip_save">Kaydet</string>
+    <string name="clip_cancel">Vazgeç</string>
+    <string name="clip_shortcut">Panodakini kaydet</string>
+    <string name="sc_clip_short">Panodakini kaydet</string>
+    <string name="sc_clip_long">Panodaki metni ya da dosyayı kaydet</string>
+    <string name="sc_downloads_short">İndirilenler</string>
+    <string name="sc_downloads_long">İndirilenler klasörünü aç</string>
+    <string name="sc_recent_short">Son kaydedilenler</string>
+    <string name="sc_recent_long">Son kaydedilenleri göster</string>
+    <string name="settings_save_text">Paylaşılan metni .txt dosyası olarak kaydet</string>
+    <string name="settings_notifications">Bildirimler</string>
+    <string name="recent_title">Son kaydedilenler</string>
+    <string name="recent_empty">Henüz bir şey kaydedilmedi.</string>
+    <string name="recent_clear">Listeyi temizle</string>
+    <string name="main_notif_on">Bildirimler açık: kaydedince \"Kaydedildi · Aç\" bildirimi gelir.</string>
+    <string name="main_notif_off">Bildirimler kapalı: kaydedince yalnızca kısa bir yazı görünür. İsterseniz açabilirsiniz.</string>
+    <string name="main_pin_tip">İpucu: Paylaşım menüsünde Kaydet\'e uzun basıp Sabitle\'yi seçerseniz listenin başında durur.</string>
+    <string name="main_allow_notifications">Bildirimlere izin ver</string>
+    <string name="main_open_folder">İndirilenler\'i aç</string>
+    <string name="main_version">Sürüm %1$s</string>
+
+    <string name="downloads_root">İndirilenler/</string>
+    <string name="folder_generic">Klasör</string>
+    <string name="reason_no_access">Paylaşan uygulama dosyaya erişim izni vermedi.</string>
+    <string name="reason_not_found">Dosya bulunamadı ya da artık yok.</string>
+    <string name="reason_no_space">Telefonda yer kalmadı.</string>
+    <string name="reason_cannot_write">Hedef klasöre yazılamadı. Klasör silinmiş ya da erişim kalkmış olabilir.</string>
+    <string name="reason_read_error">Dosya okunurken hata oluştu.</string>
+    <string name="reason_cancelled">İptal edildi.</string>
+    <string name="cat_images">Resimler</string>
+    <string name="cat_videos">Videolar</string>
+    <string name="cat_audio">Sesler</string>
+    <string name="cat_documents">Belgeler</string>
+    <string name="cat_archives">Arşivler</string>
+    <string name="cat_apps">Uygulamalar</string>
+    <string name="cat_other">Diğer</string>
+    <string name="a11y_open_action">aç</string>
+    <string name="a11y_recent_item">%1$s, %2$s, %3$s</string>
+
+    <plurals name="saved_many">
+        <item quantity="one">%1$d dosya kaydedildi</item>
+        <item quantity="other">%1$d dosya kaydedildi</item>
+    </plurals>
+    <plurals name="saved_partial">
+        <item quantity="one">%1$d/%2$d dosya kaydedildi</item>
+        <item quantity="other">%1$d/%2$d dosya kaydedildi</item>
+    </plurals>
+    <plurals name="already_saved">
+        <item quantity="one">Zaten kayıtlı</item>
+        <item quantity="other">Zaten kayıtlı (%1$d)</item>
+    </plurals>
+    <plurals name="skipped_count">
+        <item quantity="one">%1$d dosya zaten kayıtlı olduğu için atlandı</item>
+        <item quantity="other">%1$d dosya zaten kayıtlı olduğu için atlandı</item>
+    </plurals>
+    <plurals name="undone">
+        <item quantity="one">Geri alındı: %1$d dosya silindi</item>
+        <item quantity="other">Geri alındı: %1$d dosya silindi</item>
+    </plurals>
+</resources>

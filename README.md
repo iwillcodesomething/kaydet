@@ -19,6 +19,11 @@ telefonun **İndirilenler/Kaydet** klasörüne kaydedilir. Ekran açılmaz, soru
 
 Android 10 ve üstü gerekir. Galaxy S25+ (One UI) hedeflenerek yazıldı.
 
+Arayüz Türkçe ve İngilizce (telefon dili Türkçeyse Türkçe). Android 12+'ta renkler duvar kâğıdından
+gelir (Material You), açık/koyu temaya uyar. Büyük yazı boyutunda ve TalkBack ile kullanılabilir:
+bölüm başlıkları başlık olarak okunur, tüm düğmeler en az 48 dp, son kaydedilenler satırları
+"ad, konum, zaman" diye okunur.
+
 ## Kurulum
 
 En son APK: `https://github.com/iwillcodesomething/kaydet/releases/latest/download/kaydet.apk`

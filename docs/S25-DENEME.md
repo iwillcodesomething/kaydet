@@ -81,6 +81,16 @@ Her denemede sonucu *Dosyalarım › İndirilenler › Kaydet* klasöründe kont
 | 38 | Kaydet simgesine uzun basın › İndirilenler / Son kaydedilenler | İlgili ekran açılır |
 | 39 | Tab S10+'ta uygulamayı açın (yatay) | Ayarlar solda, son kaydedilenler sağda |
 
+### 0.10.0 ek denemeler (arayüz ve erişilebilirlik)
+
+| # | Ne yapılır | Beklenen |
+|---|---|---|
+| 40 | Duvar kâğıdını değiştirip Kaydet'i açın | Seçim düğmelerinin rengi duvar kâğıdına uyar |
+| 41 | Koyu temaya geçin | Ekran koyu, yazılar okunaklı |
+| 42 | Ayarlar › Ekran › Yazı tipi boyutu en büyük | Yazılar taşmaz, kaydırılabilir |
+| 43 | TalkBack'i açın, uygulamada gezin | Başlıklar "başlık" diye okunur; son kaydedilen satırı ad, konum ve zamanla okunur |
+| 44 | Telefon dilini İngilizce yapın | Arayüz ve bildirimler İngilizce |
+
 ## 3. Sorun çıkarsa
 
 Hangi adımda, hangi uygulamadan paylaşırken ve ekranda ne yazdığını bildirin. Ekran görüntüsü
