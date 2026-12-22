@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.widget.Toast
 
 /** Bildirimdeki "Aç" düğmesi buraya gelir; dosyayı uygun uygulamayla açar. */
@@ -18,6 +19,16 @@ class OpenActivity : Activity() {
             if (uri == null) {
                 openDownloads(this)
             } else {
+                if (intent.type == DocumentsContract.Document.MIME_TYPE_DIR) {
+                    // Klasörde göster: klasörü açabilen bir dosya yöneticisi yoksa İndirilenler açılır.
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, DocumentsContract.Document.MIME_TYPE_DIR)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (e: ActivityNotFoundException) {
+                        openDownloads(this)
+                    }
+                    return
+                }
                 val view = Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, intent.type ?: contentResolver.getType(uri))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)

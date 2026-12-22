@@ -21,6 +21,15 @@
     <string name="open">Aç</string>
     <string name="open_folder">İndirilenler</string>
     <string name="open_recent">Son kaydedilenler</string>
+    <string name="show_in_folder">Klasörde göster</string>
+    <string name="rename">Yeniden adlandır</string>
+    <string name="rename_hint">Yeni ad (şu an: %1$s)</string>
+    <string name="renamed">Yeniden adlandırıldı</string>
+    <string name="rename_invalid">Bu ad kullanılamaz</string>
+    <string name="rename_failed">Ad değiştirilemedi</string>
+    <string name="undo">Geri al</string>
+    <string name="undone">Geri alındı: %1$d dosya silindi</string>
+    <string name="undo_failed">Geri alınamadı; dosya taşınmış ya da silinmiş olabilir.</string>
     <string name="open_no_app">Bu dosyayı açacak bir uygulama yok. İndirilenler açılıyor.</string>
     <string name="open_downloads_failed">İndirilenler açılamadı. Dosyalarım uygulamasında Download/Kaydet klasörüne bakın.</string>
 

@@ -140,7 +140,12 @@ class SaveService : Service() {
                 },
             )
             recordRecent(job, destination, results)
-            notifier.showResult(results, destination::describe, opensDownloads = job.dest.mode == DestSpec.DOWNLOADS)
+            notifier.showResult(
+                results,
+                destination::describe,
+                opensDownloads = job.dest.mode == DestSpec.DOWNLOADS,
+                kind = when (job.dest.mode) { DestSpec.TREE -> "tree"; DestSpec.DOCUMENT -> "doc"; else -> "ms" },
+            )
         } finally {
             if (wake.isHeld) wake.release()
             job.text?.let { File(it.path).delete() }

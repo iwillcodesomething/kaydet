@@ -87,6 +87,23 @@ class Settings(context: Context) {
         dropped.filter { it.kind == "doc" }.forEach { release(Uri.parse(it.uri)) }
     }
 
+    /** Yeniden adlandırılan dosyanın kaydını günceller. */
+    @Synchronized
+    fun replaceRecent(old: Uri, newName: String, newUri: Uri) {
+        val list = recent().map { if (it.uri == old.toString()) it.copy(name = newName, uri = newUri.toString(),
+            location = it.location.substringBeforeLast('/', "").let { p -> if (p.isEmpty()) newName else "$p/$newName" }) else it }
+        prefs.edit().putString("recent", RecentCodec.encode(list)).apply()
+    }
+
+    /** Geri alınan dosyaları listeden çıkarır (izinleri de bırakır). */
+    @Synchronized
+    fun removeRecent(uris: List<Uri>) {
+        val gone = uris.map { it.toString() }.toSet()
+        val (removed, kept) = recent().partition { it.uri in gone }
+        removed.filter { it.kind == "doc" }.forEach { release(Uri.parse(it.uri)) }
+        prefs.edit().putString("recent", RecentCodec.encode(kept)).apply()
+    }
+
     @Synchronized
     fun clearRecent() {
         recent().filter { it.kind == "doc" }.forEach { release(Uri.parse(it.uri)) }
