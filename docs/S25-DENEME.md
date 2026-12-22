@@ -91,6 +91,13 @@ Her denemede sonucu *Dosyalarım › İndirilenler › Kaydet* klasöründe kont
 | 43 | TalkBack'i açın, uygulamada gezin | Başlıklar "başlık" diye okunur; son kaydedilen satırı ad, konum ve zamanla okunur |
 | 44 | Telefon dilini İngilizce yapın | Arayüz ve bildirimler İngilizce |
 
+### 1.0.0 son kontrol
+
+| # | Ne yapılır | Beklenen |
+|---|---|---|
+| 45 | 0.10.0'ın üstüne 1.0.0'ı kurun | Ayarlar ve son kaydedilenler korunur |
+| 46 | 1-10 arası temel adımları bir kez daha yapın | Hepsi çalışır (Android 16 hedefine geçişte gerilemeyi yakalamak için) |
+
 ## 3. Sorun çıkarsa
 
 Hangi adımda, hangi uygulamadan paylaşırken ve ekranda ne yazdığını bildirin. Ekran görüntüsü

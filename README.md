@@ -111,10 +111,16 @@ paylaşmayı öneriyorsa, paylaş › **Kaydet** yolu her zaman çalışır.
 - Güvenlik: yalnızca başka uygulamaların `content://` adresleri kabul edilir (`file://` ve
   uygulamanın kendi dosyaları reddedilir).
 
+## Yayın
+
+1.0 için Play/GitHub seçenekleri, Veri güvenliği taslağı ve mağaza metinleri: [docs/YAYIN.md](docs/YAYIN.md).
+Gizlilik politikası: [docs/GIZLILIK.md](docs/GIZLILIK.md). Sürüm geçmişi: [CHANGELOG.md](CHANGELOG.md).
+
 ## Derleme
 
 ```
-./gradlew testDebugUnitTest lintDebug assembleRelease
+./gradlew testDebugUnitTest lintDebug assembleRelease   # APK
+./gradlew bundleRelease                                  # Play için AAB
 ```
 
 `signing.properties` dosyası yoksa release APK debug anahtarıyla imzalanır.
