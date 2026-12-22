@@ -3,6 +3,8 @@ package io.github.iwillcodesomething.kaydet
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
@@ -38,18 +40,29 @@ class UriSource(
         var name: String? = null
         var size: Long? = null
         if (uri.scheme == ContentResolver.SCHEME_CONTENT) {
-            try {
-                resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
-                    ?.use { c ->
+            // Bazı sağlayıcılar SIZE sütununu tanımayınca sorgunun tamamını reddeder; o yüzden
+            // önce ikisini, olmazsa yalnızca adı, olmazsa tüm sütunları (projeksiyonsuz) deniyoruz.
+            val attempts = listOf(
+                arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+            )
+            for (projection in attempts) {
+                val ok = try {
+                    resolver.query(uri, projection, null, null, null)?.use { c ->
                         if (c.moveToFirst()) {
                             val ni = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                             if (ni >= 0 && !c.isNull(ni)) name = c.getString(ni)
                             val si = c.getColumnIndex(OpenableColumns.SIZE)
-                            if (si >= 0 && !c.isNull(si)) size = c.getLong(si).takeIf { it >= 0 }
+                            // 0 ya da eksi boyut çoğu sağlayıcıda "bilinmiyor" demektir.
+                            if (si >= 0 && !c.isNull(si)) size = c.getLong(si).takeIf { it > 0 }
                         }
-                    }
-            } catch (_: Exception) {
-                // Bazı uygulamalar sorguyu desteklemez; adı aşağıda başka yoldan deneriz.
+                        true
+                    } ?: false
+                } catch (_: Exception) {
+                    false
+                }
+                if (ok && (name != null || projection == null)) break
             }
         }
         if (name.isNullOrBlank()) {
@@ -77,6 +90,31 @@ class DownloadsDestination(
     private val collection: Uri = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
     override fun describe(savedName: String) = "İndirilenler/Kaydet/$savedName"
+
+    companion object {
+        /** Bir saatten eski, yarıda kalmış (IS_PENDING) kendi dosyalarımızı siler. Android 11+. */
+        fun cleanupStalePending(resolver: ContentResolver, relativePath: String = "Download/Kaydet/") {
+            if (Build.VERSION.SDK_INT < 30) return
+            try {
+                val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                val cutoffSec = System.currentTimeMillis() / 1000 - 3600
+                val args = Bundle().apply {
+                    putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_ONLY)
+                    putString(
+                        ContentResolver.QUERY_ARG_SQL_SELECTION,
+                        "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DATE_ADDED}<?",
+                    )
+                    putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(relativePath, cutoffSec.toString()))
+                }
+                val stale = mutableListOf<Uri>()
+                resolver.query(collection, arrayOf(MediaStore.MediaColumns._ID), args, null)?.use { c ->
+                    while (c.moveToNext()) stale.add(android.content.ContentUris.withAppendedId(collection, c.getLong(0)))
+                }
+                stale.forEach { resolver.delete(it, null, null) }
+            } catch (_: Exception) {
+            }
+        }
+    }
 
     override fun exists(name: String): Boolean = try {
         resolver.query(

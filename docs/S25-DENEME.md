@@ -38,6 +38,15 @@ Her denemede sonucu *Dosyalarım › İndirilenler › Kaydet* klasöründe kont
 | 20 | (V2) Kaydet'i açın › Son kaydedilenler | Son kayıtlar görünür, dokununca dosya açılır |
 | 21 | (V2) "Paylaşılan metni .txt olarak kaydet"i kapatıp bir metin paylaşın | Kaydedilmez, ayarı hatırlatan mesaj çıkar |
 
+### 0.5.0 ek denemeler (saha düzeltmeleri)
+
+| # | Ne yapılır | Beklenen |
+|---|---|---|
+| 22 | Google Fotoğraflar'da yalnızca bulutta duran eski bir fotoğraf › Paylaş › Kaydet | İndirilip kaydedilir; bağlantı koparsa yarım dosya kalmaz, neden yazar |
+| 23 | 1 GB+ video kaydederken ekranı kilitleyin | Kopyalama durmadan biter |
+| 24 | Kopyalama sürerken uygulamayı son uygulamalardan kaydırıp kapatın, sonra tekrar kaydedin | Yarım dosya en geç bir saat sonra temizlenir; yeni kayıt sorunsuz |
+| 25 | Dosyalarım ya da bir dosya yöneticisinden bir ses dosyası paylaşın | Orijinal adıyla kaydedilir |
+
 ## 3. Sorun çıkarsa
 
 Hangi adımda, hangi uygulamadan paylaşırken ve ekranda ne yazdığını bildirin. Ekran görüntüsü

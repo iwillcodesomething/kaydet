@@ -61,13 +61,20 @@ object Shares {
         return TextSpec(file.absolutePath, name)
     }
 
-    private fun streamExtra(intent: Intent): Uri? =
-        if (Build.VERSION.SDK_INT >= 33) {
-            intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            intent.getParcelableExtra<Parcelable>(Intent.EXTRA_STREAM) as? Uri
+    private fun streamExtra(intent: Intent): Uri? {
+        val parcel = try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra<Parcelable>(Intent.EXTRA_STREAM) as? Uri
+            }
+        } catch (_: Exception) {
+            null
         }
+        // Bazı uygulamalar adresi Uri yerine düz metin (String) olarak koyar.
+        return parcel ?: (intent.extras?.get(Intent.EXTRA_STREAM) as? String)?.let(Uri::parse)
+    }
 
     private fun streamListExtra(intent: Intent): List<Uri> =
         if (Build.VERSION.SDK_INT >= 33) {

@@ -12,6 +12,7 @@
     <string name="ch_result">Kaydetme sonucu</string>
     <string name="saving">Kaydediliyor…</string>
     <string name="cancel">İptal</string>
+    <string name="start_failed">Kaydetme başlatılamadı. Lütfen tekrar deneyin.</string>
     <string name="cancelled">Kaydetme iptal edildi.</string>
     <string name="saved_one">Kaydedildi</string>
     <string name="saved_many">%1$d dosya kaydedildi</string>

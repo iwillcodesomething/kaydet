@@ -143,3 +143,53 @@ class SaveEngineTest {
         assertEquals("application/octet-stream", dest.mimes["rota.gpx"])
     }
 }
+
+class SahaEngineTest {
+    private val now = java.util.Date(1_797_000_000_000L)
+    private fun engine(dest: Destination) = SaveEngine(dest, MimeTable::extFor, MimeTable::mimeFor, now = { now })
+
+    /** Sağlayıcı boyutu yanlış (küçük) bildirse de dosyanın tamamı kopyalanır. */
+    @Test fun yanlisBoyutTamKopyayiEngellemez() {
+        val dest = FakeDestination()
+        val data = ByteArray(5000) { 1 }
+        val src = object : SourceFile {
+            override fun info() = SourceInfo("video.mp4", 100, "video/mp4")
+            override fun open() = data.inputStream()
+        }
+        val r = engine(dest).saveAll(listOf(src)).single() as SaveResult.Success
+        org.junit.Assert.assertEquals(5000L, r.bytes)
+    }
+
+    // Google Fotoğraflar joker resim türü gönderebilir: joker türden uzantı uydurulmaz.
+    @Test fun jokerMimedenUzantiEklenmez() {
+        val r = engine(FakeDestination()).saveAll(listOf(FakeSource("PXL_20261220", byteArrayOf(1), "image/*")))
+        org.junit.Assert.assertEquals("PXL_20261220", (r.single() as SaveResult.Success).saved.name)
+    }
+
+    // WhatsApp tür olarak "her şey" (joker) gönderse de ad ve uzantı korunur.
+    @Test fun whatsappAdiKorunur() {
+        val dest = FakeDestination()
+        val r = engine(dest).saveAll(listOf(FakeSource("IMG-20261220-WA0001.jpg", byteArrayOf(1), "*/*")))
+        org.junit.Assert.assertEquals("IMG-20261220-WA0001.jpg", (r.single() as SaveResult.Success).saved.name)
+        org.junit.Assert.assertEquals("image/jpeg", dest.mimes["IMG-20261220-WA0001.jpg"])
+    }
+
+    /** Okuma sırasında akış koparsa (ör. bulut dosyası indirilemedi) yarım dosya silinir. */
+    @Test fun okumaYaridaKoparsaYarimDosyaSilinir() {
+        val dest = FakeDestination()
+        val src = object : SourceFile {
+            override fun info() = SourceInfo("bulut.mp4", null, "video/mp4")
+            override fun open() = object : java.io.InputStream() {
+                var n = 0
+                override fun read(): Int = throw java.io.IOException("bağlantı koptu")
+                override fun read(b: ByteArray, off: Int, len: Int): Int {
+                    if (n++ > 2) throw java.io.IOException("bağlantı koptu")
+                    return len
+                }
+            }
+        }
+        val f = engine(dest).saveAll(listOf(src)).single() as SaveResult.Failure
+        org.junit.Assert.assertEquals(FailReason.READ_ERROR, f.reason)
+        org.junit.Assert.assertEquals(1, dest.aborted)
+    }
+}
