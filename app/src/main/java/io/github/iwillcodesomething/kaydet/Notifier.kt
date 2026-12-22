@@ -68,11 +68,19 @@ class Notifier(private val context: Context) {
     fun showResult(results: List<SaveResult>, describe: (String) -> String, opensDownloads: Boolean, kind: String = "ms") {
         val ok = results.filterIsInstance<SaveResult.Success>()
         val failed = results.filterIsInstance<SaveResult.Failure>()
+        val skipped = results.filterIsInstance<SaveResult.Skipped>()
+        val id = BASE_RESULT_ID + counter.incrementAndGet()
+        if (ok.isEmpty() && failed.isEmpty() && skipped.isNotEmpty()) {
+            // Hepsi zaten kayıtlıydı: kaydedilmedi, önceki dosyayı göster.
+            val first = skipped.first().existing
+            val text = skipped.joinToString("\n") { it.existing.location }
+            showSimple(id, context.getString(R.string.already_saved, skipped.size), text, first.handle as? Uri, null)
+            return
+        }
         if (ok.isEmpty() && failed.all { it.reason == FailReason.CANCELLED }) {
             toast(context.getString(R.string.cancelled))
             return
         }
-        val id = BASE_RESULT_ID + counter.incrementAndGet()
         val b = Notification.Builder(context, CH_RESULT)
             .setSmallIcon(R.drawable.ic_stat_save)
             .setAutoCancel(true)
@@ -83,11 +91,17 @@ class Notifier(private val context: Context) {
             failed.isEmpty() && ok.size == 1 -> {
                 val s = ok.first()
                 val uri = s.saved.handle as? Uri
-                title = context.getString(R.string.saved_one)
-                text = describe(s.saved.name)
+                val dup = s.duplicateOf
+                title = context.getString(if (dup != null) R.string.saved_duplicate else R.string.saved_one)
+                text = describe(s.saved.name) + (dup?.let { "\n" + context.getString(R.string.duplicate_of, it.location) } ?: "")
                 // Bildirime dokunmak dosyayı açar; düğmeler: yeniden adlandır, klasörde göster, geri al.
                 b.setContentIntent(openIntent(id, uri, s.mime))
-                if (uri != null) {
+                if (uri != null && dup != null) {
+                    // "Sor" kuralı: aynı dosya zaten vardı; yeni kopyayı silmek tek dokunuş.
+                    b.addAction(Notification.Action.Builder(null, context.getString(R.string.open_previous),
+                        openIntent(id * 10 + 4, dup.handle as? Uri, s.mime)).build())
+                    b.addAction(undoAction(id, listOf(uri), kind, context.getString(R.string.delete_new_copy)))
+                } else if (uri != null) {
                     b.addAction(renameAction(id, uri, s.saved.name, s.mime, kind))
                     b.addAction(Notification.Action.Builder(null, context.getString(R.string.show_in_folder),
                         showFolderIntent(id, s.saved.folder as? Uri, opensDownloads)).build())
@@ -96,7 +110,8 @@ class Notifier(private val context: Context) {
             }
             failed.isEmpty() -> {
                 title = context.getString(R.string.saved_many, ok.size)
-                text = ok.joinToString(", ") { it.saved.name }
+                text = ok.joinToString(", ") { it.saved.name } +
+                    (if (skipped.isNotEmpty()) "\n" + context.getString(R.string.skipped_count, skipped.size) else "")
                 val folder = showFolderIntent(id, ok.first().saved.folder as? Uri, opensDownloads)
                 b.setContentIntent(folder)
                 b.addAction(Notification.Action.Builder(null, context.getString(R.string.show_in_folder), folder).build())
@@ -143,13 +158,13 @@ class Notifier(private val context: Context) {
         return Notification.Action.Builder(null, context.getString(R.string.rename), pi).addRemoteInput(input).build()
     }
 
-    private fun undoAction(id: Int, uris: List<Uri>, kind: String): Notification.Action {
+    private fun undoAction(id: Int, uris: List<Uri>, kind: String, label: String = context.getString(R.string.undo)): Notification.Action {
         val i = Intent(context, ActionReceiver::class.java).setAction(ActionReceiver.ACTION_UNDO)
             .putExtra(ActionReceiver.EXTRA_NOTIF_ID, id)
             .putExtra(ActionReceiver.EXTRA_KIND, kind)
             .putStringArrayListExtra(ActionReceiver.EXTRA_URIS, ArrayList(uris.map { it.toString() }))
         val pi = PendingIntent.getBroadcast(context, id * 10 + 2, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        return Notification.Action.Builder(null, context.getString(R.string.undo), pi).build()
+        return Notification.Action.Builder(null, label, pi).build()
     }
 
     /** Seçilen klasördeyse o klasörü, İndirilenler'deyse İndirilenler'i, değilse son kaydedilenleri açar. */

@@ -28,6 +28,12 @@
     <string name="rename_invalid">Bu ad kullanılamaz</string>
     <string name="rename_failed">Ad değiştirilemedi</string>
     <string name="undo">Geri al</string>
+    <string name="already_saved">Zaten kayıtlı (%1$d)</string>
+    <string name="saved_duplicate">Kaydedildi, ama bu dosya zaten vardı</string>
+    <string name="duplicate_of">Önceki: %1$s</string>
+    <string name="open_previous">Öncekini aç</string>
+    <string name="delete_new_copy">Yeni kopyayı sil</string>
+    <string name="skipped_count">%1$d dosya zaten kayıtlı olduğu için atlandı</string>
     <string name="undone">Geri alındı: %1$d dosya silindi</string>
     <string name="undo_failed">Geri alınamadı; dosya taşınmış ya da silinmiş olabilir.</string>
     <string name="open_no_app">Bu dosyayı açacak bir uygulama yok. İndirilenler açılıyor.</string>
@@ -50,6 +56,11 @@
     <string name="smart_type">Türe göre: Resimler, Videolar, Belgeler…</string>
     <string name="smart_app">Paylaşan uygulamaya göre: WhatsApp, Chrome…</string>
     <string name="smart_hint">Alt klasörler seçtiğiniz kaydetme yerinin içinde açılır. \"Her seferinde sor\"da uygulanmaz. Paylaşan uygulama anlaşılamazsa dosya ana klasöre gider.</string>
+    <string name="dup_title">Aynı dosya zaten kayıtlıysa</string>
+    <string name="dup_save">Yine kaydet (yeni ada \"(1)\" eklenir)</string>
+    <string name="dup_skip">Kaydetme, haber ver</string>
+    <string name="dup_ask">Kaydet, bildirimde sor</string>
+    <string name="dup_hint">Aynı dosya: Kaydet\'in daha önce kaydettiği, hâlâ duran ve içeriği birebir aynı dosya (boyut ve SHA-256 özeti). Özet kopyalarken hesaplanır, dosya ikinci kez okunmaz.</string>
     <string name="settings_save_text">Paylaşılan metni .txt dosyası olarak kaydet</string>
     <string name="settings_notifications">Bildirimler</string>
     <string name="recent_title">Son kaydedilenler</string>

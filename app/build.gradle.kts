@@ -27,8 +27,8 @@ android {
         applicationId = "io.github.iwillcodesomething.kaydet"
         minSdk = 29
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 8
+        versionName = "0.8.0"
     }
 
     signingConfigs {
@@ -65,6 +65,8 @@ android {
             all { test ->
                 // Robolectric Android jar'ını Maven Central yerine başka bir yansıdan almak için (isteğe bağlı).
                 System.getenv("ROBOLECTRIC_REPO_URL")?.let { test.systemProperty("robolectric.dependency.repo.url", it) }
+                // Ölçüm testleri yalnızca istenince çalışır: KAYDET_BENCH=1 ./gradlew testDebugUnitTest
+                System.getenv("KAYDET_BENCH")?.let { test.systemProperty("kaydet.bench", it) }
             }
         }
     }

@@ -23,6 +23,7 @@ import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import io.github.iwillcodesomething.kaydet.core.DuplicatePolicy
 import io.github.iwillcodesomething.kaydet.core.SmartMode
 
 /**
@@ -88,6 +89,25 @@ class MainActivity : Activity() {
         }
         column.addView(smartGroup)
         column.addView(text(getString(R.string.smart_hint), 13f))
+
+        // --- Yinelenen dosyalar ---
+        column.addView(header(getString(R.string.dup_title)))
+        val dupLabels = mapOf(
+            DuplicatePolicy.SAVE to R.string.dup_save,
+            DuplicatePolicy.SKIP to R.string.dup_skip,
+            DuplicatePolicy.ASK to R.string.dup_ask,
+        )
+        val dupIds = DuplicatePolicy.entries.associateWith { View.generateViewId() }
+        column.addView(RadioGroup(this).apply {
+            DuplicatePolicy.entries.forEach { p ->
+                addView(RadioButton(this@MainActivity).apply { id = dupIds.getValue(p); text = getString(dupLabels.getValue(p)) })
+            }
+            check(dupIds.getValue(settings.duplicatePolicy))
+            setOnCheckedChangeListener { _, id ->
+                dupIds.entries.firstOrNull { it.value == id }?.let { settings.duplicatePolicy = it.key }
+            }
+        })
+        column.addView(text(getString(R.string.dup_hint), 13f))
 
         // --- Metin ---
         column.addView(CheckBox(this).apply {

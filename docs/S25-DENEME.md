@@ -63,6 +63,15 @@ Her denemede sonucu *Dosyalarım › İndirilenler › Kaydet* klasöründe kont
 | 30 | Bildirimde **Klasörde göster** | Dosyanın klasörü açılır (açılamazsa İndirilenler) |
 | 31 | 3 foto kaydedin › bildirimde **Geri al** | "Geri alındı: 3 dosya silindi"; başka dosya silinmez |
 
+### 0.8.0 ek denemeler (yinelenen dosya)
+
+| # | Ne yapılır | Beklenen |
+|---|---|---|
+| 32 | Ayar "Kaydetme, haber ver"; aynı fotoğrafı iki kez kaydedin | İkincisinde "Zaten kayıtlı (1)" bildirimi, yeni dosya oluşmaz |
+| 33 | Ayar "Kaydet, bildirimde sor"; aynı PDF'i iki kez kaydedin | "Kaydedildi, ama bu dosya zaten vardı"; **Yeni kopyayı sil** ikinci kopyayı siler |
+| 34 | İlk kopyayı Dosyalarım'dan silin, aynı dosyayı tekrar kaydedin | Yinelenen sayılmaz, normal kaydedilir |
+| 35 | 500 MB+ video kaydedin; süreyi 0.7.0 ile karşılaştırın | Fark en fazla ~1 saniye olmalı |
+
 ## 3. Sorun çıkarsa
 
 Hangi adımda, hangi uygulamadan paylaşırken ve ekranda ne yazdığını bildirin. Ekran görüntüsü
