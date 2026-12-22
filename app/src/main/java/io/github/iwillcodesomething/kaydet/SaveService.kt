@@ -11,6 +11,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import io.github.iwillcodesomething.kaydet.core.Category
 import io.github.iwillcodesomething.kaydet.core.Destination
 import io.github.iwillcodesomething.kaydet.core.Progress
 import io.github.iwillcodesomething.kaydet.core.RecentEntry
@@ -96,22 +97,35 @@ class SaveService : Service() {
         val settings = Settings(this)
         if (spec.mode == DestSpec.DOCUMENT && spec.uri != null) return DocumentDestination(contentResolver, spec.uri)
         val subOf: (String?) -> Destination = if (spec.mode == DestSpec.TREE && spec.uri != null) {
-            val root = TreeDestination(contentResolver, spec.uri, settings.folderLabel(spec.uri) ?: "Klasör");
+            val root = TreeDestination(contentResolver, spec.uri, settings.folderLabel(spec.uri) ?: getString(R.string.folder_generic));
             { sub -> root.sub(sub) }
         } else {
-            val root = DownloadsDestination(contentResolver);
+            val root = DownloadsDestination(contentResolver, displayRoot = getString(R.string.downloads_root));
             { sub -> root.sub(sub) }
         }
         return when (spec.smart) {
             // Kapalıyken davranış öncekiyle birebir aynı: doğrudan ana klasör.
             SmartMode.OFF -> subOf(null)
-            SmartMode.BY_TYPE -> RoutedDestination({ n, m -> SmartFolders.categoryFor(n, m) }, Mime::mimeFor, subOf)
+            SmartMode.BY_TYPE -> RoutedDestination({ n, m -> categoryFolder(SmartFolders.categoryFor(n, m)) }, Mime::mimeFor, subOf)
             SmartMode.BY_APP -> {
                 val folder = SmartFolders.appFolder(spec.sourceApp)
                 if (folder == null) subOf(null) else subOf(folder)
             }
         }
     }
+
+    /** Tür klasörünün dile göre adı. */
+    private fun categoryFolder(c: Category): String = getString(
+        when (c) {
+            Category.IMAGES -> R.string.cat_images
+            Category.VIDEOS -> R.string.cat_videos
+            Category.AUDIO -> R.string.cat_audio
+            Category.DOCUMENTS -> R.string.cat_documents
+            Category.ARCHIVES -> R.string.cat_archives
+            Category.APPS -> R.string.cat_apps
+            Category.OTHER -> R.string.cat_other
+        }
+    )
 
     private fun runJob(job: Job) {
         cancelRequested = false

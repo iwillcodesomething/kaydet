@@ -85,15 +85,17 @@ class UriSource(
 class DownloadsDestination(
     private val resolver: ContentResolver,
     private val relativePath: String = "Download/Kaydet/",
+    /** Kullanıcıya gösterilen kök ad ("İndirilenler/" ya da "Downloads/"). */
+    private val displayRoot: String = "İndirilenler/",
 ) : Destination {
 
     private val collection: Uri = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
-    override fun describe(savedName: String) = "İndirilenler/" + relativePath.removePrefix("Download/") + savedName
+    override fun describe(savedName: String) = displayRoot + relativePath.removePrefix("Download/") + savedName
 
     /** Akıllı klasörleme için alt klasör: Download/Kaydet/Resimler/ gibi. MediaStore klasörü kendisi açar. */
     fun sub(folder: String?): DownloadsDestination =
-        if (folder == null) this else DownloadsDestination(resolver, relativePath + folder + "/")
+        if (folder == null) this else DownloadsDestination(resolver, relativePath + folder + "/", displayRoot)
 
     companion object {
         /** Bir saatten eski, yarıda kalmış (IS_PENDING) kendi dosyalarımızı siler. Android 11+. */

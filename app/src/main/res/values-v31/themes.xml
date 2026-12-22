@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: Material You, renkler duvar kâğıdından gelir. -->
+    <style name="Theme.Kaydet" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:colorAccent">@android:color/system_accent1_600</item>
+        <item name="android:colorPrimary">@android:color/system_accent1_600</item>
+        <item name="android:colorControlActivated">@android:color/system_accent1_600</item>
+        <item name="android:windowBackground">@android:color/system_neutral1_10</item>
+        <item name="android:textColorPrimary">@android:color/system_neutral1_900</item>
+    </style>
+</resources>

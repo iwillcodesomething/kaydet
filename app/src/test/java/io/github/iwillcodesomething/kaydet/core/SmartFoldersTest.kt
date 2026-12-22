@@ -6,16 +6,16 @@ import org.junit.Test
 
 class SmartFoldersTest {
     @Test fun turler() {
-        assertEquals("Resimler", SmartFolders.categoryFor("a.jpg", null))
-        assertEquals("Videolar", SmartFolders.categoryFor("a.mp4", "video/mp4"))
-        assertEquals("Sesler", SmartFolders.categoryFor("kayit.opus", null))
-        assertEquals("Belgeler", SmartFolders.categoryFor("fatura.pdf", null))
-        assertEquals("Belgeler", SmartFolders.categoryFor("tablo.xlsx", null))
-        assertEquals("Belgeler", SmartFolders.categoryFor("not.txt", "text/plain"))
-        assertEquals("Arşivler", SmartFolders.categoryFor("yedek.zip", null))
-        assertEquals("Uygulamalar", SmartFolders.categoryFor("oyun.apk", null))
-        assertEquals("Diğer", SmartFolders.categoryFor("rota.gpx", "application/octet-stream"))
-        assertEquals("Diğer", SmartFolders.categoryFor("uzantisiz", null))
+        assertEquals(Category.IMAGES, SmartFolders.categoryFor("a.jpg", null))
+        assertEquals(Category.VIDEOS, SmartFolders.categoryFor("a.mp4", "video/mp4"))
+        assertEquals(Category.AUDIO, SmartFolders.categoryFor("kayit.opus", null))
+        assertEquals(Category.DOCUMENTS, SmartFolders.categoryFor("fatura.pdf", null))
+        assertEquals(Category.DOCUMENTS, SmartFolders.categoryFor("tablo.xlsx", null))
+        assertEquals(Category.DOCUMENTS, SmartFolders.categoryFor("not.txt", "text/plain"))
+        assertEquals(Category.ARCHIVES, SmartFolders.categoryFor("yedek.zip", null))
+        assertEquals(Category.APPS, SmartFolders.categoryFor("oyun.apk", null))
+        assertEquals(Category.OTHER, SmartFolders.categoryFor("rota.gpx", "application/octet-stream"))
+        assertEquals(Category.OTHER, SmartFolders.categoryFor("uzantisiz", null))
     }
 
     @Test fun uygulamaAdiKlasorOlur() {
@@ -30,9 +30,9 @@ class SmartFoldersTest {
 
     @Test fun tureGoreAyrilir_cakismaKlasorIcindeAranir() {
         val subs = mutableMapOf<String?, FakeDestination>()
-        // Resimler'de "rapor.pdf" yok ama Belgeler'de var: yalnız Belgeler'deki çakışma sayılmalı.
-        subs["Belgeler"] = FakeDestination(listOf("rapor.pdf"))
-        val routed = RoutedDestination({ n, m -> SmartFolders.categoryFor(n, m) }, MimeTable::mimeFor) { sub ->
+        // IMAGES'te "rapor.pdf" yok ama DOCUMENTS'ta var: yalnız oradaki çakışma sayılmalı.
+        subs["DOCUMENTS"] = FakeDestination(listOf("rapor.pdf"))
+        val routed = RoutedDestination({ n, m -> SmartFolders.categoryFor(n, m).name }, MimeTable::mimeFor) { sub ->
             subs.getOrPut(sub) { FakeDestination() }
         }
         val r = engine(routed).saveAll(
@@ -40,8 +40,8 @@ class SmartFoldersTest {
         )
         val names = r.map { (it as SaveResult.Success).saved.name }
         assertEquals(listOf("foto.jpg", "rapor (1).pdf"), names)
-        assertEquals(setOf("foto.jpg"), subs["Resimler"]!!.files.keys)
-        assertEquals(setOf("rapor.pdf", "rapor (1).pdf"), subs["Belgeler"]!!.files.keys)
+        assertEquals(setOf("foto.jpg"), subs["IMAGES"]!!.files.keys)
+        assertEquals(setOf("rapor.pdf", "rapor (1).pdf"), subs["DOCUMENTS"]!!.files.keys)
     }
 
     @Test fun konumAltKlasoruGosterir() {

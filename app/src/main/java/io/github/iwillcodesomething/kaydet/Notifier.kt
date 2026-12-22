@@ -74,7 +74,7 @@ class Notifier(private val context: Context) {
             // Hepsi zaten kayıtlıydı: kaydedilmedi, önceki dosyayı göster.
             val first = skipped.first().existing
             val text = skipped.joinToString("\n") { it.existing.location }
-            showSimple(id, context.getString(R.string.already_saved, skipped.size), text, first.handle as? Uri, null)
+            showSimple(id, context.resources.getQuantityString(R.plurals.already_saved, skipped.size, skipped.size), text, first.handle as? Uri, null)
             return
         }
         if (ok.isEmpty() && failed.all { it.reason == FailReason.CANCELLED }) {
@@ -109,9 +109,9 @@ class Notifier(private val context: Context) {
                 }
             }
             failed.isEmpty() -> {
-                title = context.getString(R.string.saved_many, ok.size)
+                title = context.resources.getQuantityString(R.plurals.saved_many, ok.size, ok.size)
                 text = ok.joinToString(", ") { it.saved.name } +
-                    (if (skipped.isNotEmpty()) "\n" + context.getString(R.string.skipped_count, skipped.size) else "")
+                    (if (skipped.isNotEmpty()) "\n" + context.resources.getQuantityString(R.plurals.skipped_count, skipped.size, skipped.size) else "")
                 val folder = showFolderIntent(id, ok.first().saved.folder as? Uri, opensDownloads)
                 b.setContentIntent(folder)
                 b.addAction(Notification.Action.Builder(null, context.getString(R.string.show_in_folder), folder).build())
@@ -122,7 +122,7 @@ class Notifier(private val context: Context) {
                 text = failed.joinToString("\n") { describe(it) }
             }
             else -> {
-                title = context.getString(R.string.saved_partial, ok.size, results.size)
+                title = context.resources.getQuantityString(R.plurals.saved_partial, results.size, ok.size, results.size)
                 text = failed.joinToString("\n") { describe(it) }
                 val folder = showFolderIntent(id, ok.first().saved.folder as? Uri, opensDownloads)
                 b.setContentIntent(folder)
@@ -141,7 +141,19 @@ class Notifier(private val context: Context) {
     }
 
     private fun describe(f: SaveResult.Failure): String =
-        (f.nameHint?.let { "$it: " } ?: "") + f.reason.message
+        (f.nameHint?.let { "$it: " } ?: "") + reasonText(f.reason)
+
+    /** Hata nedeninin dile göre metni. */
+    private fun reasonText(r: FailReason): String = context.getString(
+        when (r) {
+            FailReason.NO_ACCESS -> R.string.reason_no_access
+            FailReason.NOT_FOUND -> R.string.reason_not_found
+            FailReason.NO_SPACE -> R.string.reason_no_space
+            FailReason.CANNOT_WRITE -> R.string.reason_cannot_write
+            FailReason.READ_ERROR -> R.string.reason_read_error
+            FailReason.CANCELLED -> R.string.reason_cancelled
+        }
+    )
 
     private fun renameAction(id: Int, uri: Uri, name: String, mime: String, kind: String): Notification.Action {
         val i = Intent(context, ActionReceiver::class.java).setAction(ActionReceiver.ACTION_RENAME)
