@@ -1,5 +1,6 @@
 package io.github.iwillcodesomething.kaydet
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.os.Build
 import android.service.quicksettings.Tile
@@ -13,7 +14,7 @@ class SaveTileService : TileService() {
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
             label = getString(R.string.tile_label)
-            if (Build.VERSION.SDK_INT >= 29) subtitle = getString(R.string.tile_subtitle)
+            subtitle = getString(R.string.tile_subtitle)
             updateTile()
         }
     }
@@ -24,8 +25,12 @@ class SaveTileService : TileService() {
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE))
         } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(intent)
+            startLegacy(intent)
         }
     }
+
+    // Android 13 ve öncesinde PendingIntent'li sürüm yok; tek yol bu.
+    @Suppress("DEPRECATION")
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun startLegacy(intent: android.content.Intent) = startActivityAndCollapse(intent)
 }
