@@ -89,7 +89,11 @@ class DownloadsDestination(
 
     private val collection: Uri = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
-    override fun describe(savedName: String) = "İndirilenler/Kaydet/$savedName"
+    override fun describe(savedName: String) = "İndirilenler/" + relativePath.removePrefix("Download/") + savedName
+
+    /** Akıllı klasörleme için alt klasör: Download/Kaydet/Resimler/ gibi. MediaStore klasörü kendisi açar. */
+    fun sub(folder: String?): DownloadsDestination =
+        if (folder == null) this else DownloadsDestination(resolver, relativePath + folder + "/")
 
     companion object {
         /** Bir saatten eski, yarıda kalmış (IS_PENDING) kendi dosyalarımızı siler. Android 11+. */
@@ -177,12 +181,35 @@ class TextFileSource(private val file: File, private val name: String) : SourceF
 /** Kullanıcının SAF ile seçtiği klasör. */
 class TreeDestination(
     private val resolver: ContentResolver,
-    tree: Uri,
+    private val tree: Uri,
     private val label: String,
+    private val parent: Uri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)),
 ) : Destination {
 
-    private val parent: Uri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
     private val childrenUri: Uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(parent))
+
+    /** Akıllı klasörleme için alt klasör: varsa onu kullanır, yoksa oluşturur. */
+    fun sub(folder: String?): TreeDestination {
+        if (folder == null) return this
+        var dir: Uri? = null
+        try {
+            resolver.query(
+                childrenUri,
+                arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE),
+                null, null, null,
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    if (c.getString(1) == folder && c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) {
+                        dir = DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0)); break
+                    }
+                }
+            }
+        } catch (_: Exception) {
+        }
+        val target = dir ?: DocumentsContract.createDocument(resolver, parent, DocumentsContract.Document.MIME_TYPE_DIR, folder)
+            ?: return this
+        return TreeDestination(resolver, tree, "$label/$folder", target)
+    }
 
     /** Klasördeki adlar bir kez okunur; bu oturumda oluşturduklarımız eklenir. */
     private val names: MutableSet<String> by lazy {

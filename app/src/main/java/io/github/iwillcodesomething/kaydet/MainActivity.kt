@@ -23,6 +23,7 @@ import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import io.github.iwillcodesomething.kaydet.core.SmartMode
 
 /**
  * Uygulama ekranı: kısa bilgi, ayarlar (nereye kaydedilsin, metin kaydetme, bildirimler)
@@ -39,6 +40,7 @@ class MainActivity : Activity() {
     private lateinit var rbAsk: RadioButton
     private lateinit var changeFolder: Button
     private lateinit var recentBox: LinearLayout
+    private lateinit var smartGroup: RadioGroup
     private var updatingUi = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,6 +68,26 @@ class MainActivity : Activity() {
         changeFolder = button(getString(R.string.folder_change)) { pickFolder() }
         column.addView(changeFolder)
         column.addView(text(getString(R.string.mode_ask_hint), 13f))
+
+        // --- Akıllı klasörleme ---
+        column.addView(header(getString(R.string.smart_title)))
+        val smartIds = SmartMode.entries.associateWith { View.generateViewId() }
+        val smartLabels = mapOf(
+            SmartMode.OFF to R.string.smart_off,
+            SmartMode.BY_TYPE to R.string.smart_type,
+            SmartMode.BY_APP to R.string.smart_app,
+        )
+        smartGroup = RadioGroup(this).apply {
+            SmartMode.entries.forEach { m ->
+                addView(RadioButton(this@MainActivity).apply { id = smartIds.getValue(m); text = getString(smartLabels.getValue(m)) })
+            }
+            check(smartIds.getValue(settings.smartMode))
+            setOnCheckedChangeListener { _, id ->
+                smartIds.entries.firstOrNull { it.value == id }?.let { settings.smartMode = it.key }
+            }
+        }
+        column.addView(smartGroup)
+        column.addView(text(getString(R.string.smart_hint), 13f))
 
         // --- Metin ---
         column.addView(CheckBox(this).apply {

@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import io.github.iwillcodesomething.kaydet.core.SmartMode
 
 /**
  * Paylaşım menüsünde "Kaydet" olarak görünen, ekranı olmayan aktivite.
@@ -55,11 +56,20 @@ class ShareActivity : Activity() {
                     Toast.makeText(this, R.string.folder_lost, Toast.LENGTH_LONG).show()
                     DestSpec.Downloads
                 }
-                SaveService.start(this, uris, intent.type, dest, text)
+                SaveService.start(this, uris, intent.type, withSmart(dest, settings, uris), text)
             }
-            SaveMode.DOWNLOADS -> SaveService.start(this, uris, intent.type, DestSpec.Downloads, text)
+            SaveMode.DOWNLOADS ->
+                SaveService.start(this, uris, intent.type, withSmart(DestSpec.Downloads, settings, uris), text)
         }
         // Doğrudan paylaşım satırındaki kısayolu güncel tut ve kullanımını bildir.
         DirectShare.publish(this)
     }
+
+    /** Akıllı klasörleme açıksa hedefe ekler; kapalıysa hedef olduğu gibi kalır. */
+    private fun withSmart(dest: DestSpec, settings: Settings, uris: List<android.net.Uri>): DestSpec =
+        when (val smart = settings.smartMode) {
+            SmartMode.OFF -> dest
+            SmartMode.BY_TYPE -> dest.copy(smart = smart)
+            SmartMode.BY_APP -> dest.copy(smart = smart, sourceApp = Shares.sourceAppLabel(this, referrer, uris))
+        }
 }

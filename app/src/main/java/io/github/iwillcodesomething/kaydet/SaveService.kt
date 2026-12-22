@@ -14,6 +14,9 @@ import android.os.SystemClock
 import io.github.iwillcodesomething.kaydet.core.Destination
 import io.github.iwillcodesomething.kaydet.core.Progress
 import io.github.iwillcodesomething.kaydet.core.RecentEntry
+import io.github.iwillcodesomething.kaydet.core.RoutedDestination
+import io.github.iwillcodesomething.kaydet.core.SmartFolders
+import io.github.iwillcodesomething.kaydet.core.SmartMode
 import io.github.iwillcodesomething.kaydet.core.SaveEngine
 import io.github.iwillcodesomething.kaydet.core.SaveResult
 import io.github.iwillcodesomething.kaydet.core.SourceFile
@@ -80,6 +83,8 @@ class SaveService : Service() {
         val dest = DestSpec(
             intent.getStringExtra(EXTRA_DEST_MODE) ?: DestSpec.DOWNLOADS,
             intent.getStringExtra(EXTRA_DEST_URI)?.let(Uri::parse),
+            runCatching { SmartMode.valueOf(intent.getStringExtra(EXTRA_SMART) ?: "OFF") }.getOrDefault(SmartMode.OFF),
+            intent.getStringExtra(EXTRA_SOURCE_APP),
         )
         pendingJobs++
         val job = Job(uris, intent.getStringExtra(EXTRA_MIME), dest, text)
@@ -89,11 +94,22 @@ class SaveService : Service() {
 
     private fun buildDestination(spec: DestSpec): Destination {
         val settings = Settings(this)
-        return when {
-            spec.mode == DestSpec.TREE && spec.uri != null ->
-                TreeDestination(contentResolver, spec.uri, settings.folderLabel(spec.uri) ?: "Klasör")
-            spec.mode == DestSpec.DOCUMENT && spec.uri != null -> DocumentDestination(contentResolver, spec.uri)
-            else -> DownloadsDestination(contentResolver)
+        if (spec.mode == DestSpec.DOCUMENT && spec.uri != null) return DocumentDestination(contentResolver, spec.uri)
+        val subOf: (String?) -> Destination = if (spec.mode == DestSpec.TREE && spec.uri != null) {
+            val root = TreeDestination(contentResolver, spec.uri, settings.folderLabel(spec.uri) ?: "Klasör");
+            { sub -> root.sub(sub) }
+        } else {
+            val root = DownloadsDestination(contentResolver);
+            { sub -> root.sub(sub) }
+        }
+        return when (spec.smart) {
+            // Kapalıyken davranış öncekiyle birebir aynı: doğrudan ana klasör.
+            SmartMode.OFF -> subOf(null)
+            SmartMode.BY_TYPE -> RoutedDestination({ n, m -> SmartFolders.categoryFor(n, m) }, Mime::mimeFor, subOf)
+            SmartMode.BY_APP -> {
+                val folder = SmartFolders.appFolder(spec.sourceApp)
+                if (folder == null) subOf(null) else subOf(folder)
+            }
         }
     }
 
@@ -171,6 +187,8 @@ class SaveService : Service() {
         private const val EXTRA_DEST_URI = "dest_uri"
         private const val EXTRA_TEXT_PATH = "text_path"
         private const val EXTRA_TEXT_NAME = "text_name"
+        const val EXTRA_SMART = "smart_mode"
+        const val EXTRA_SOURCE_APP = "source_app"
 
         /** Testlerde değiştirilebilir: ön plan servisini başlatan çağrı. */
         internal var launcher: (Context, Intent) -> Unit = { c, i -> c.startForegroundService(i) }
@@ -198,6 +216,8 @@ class SaveService : Service() {
                 .putExtra(EXTRA_MIME, mime)
                 .putExtra(EXTRA_DEST_MODE, dest.mode)
                 .putExtra(EXTRA_DEST_URI, dest.uri?.toString())
+            if (dest.smart != SmartMode.OFF) intent.putExtra(EXTRA_SMART, dest.smart.name)
+            dest.sourceApp?.let { intent.putExtra(EXTRA_SOURCE_APP, it) }
             text?.let { intent.putExtra(EXTRA_TEXT_PATH, it.path).putExtra(EXTRA_TEXT_NAME, it.name) }
             if (uris.isNotEmpty()) {
                 val clip = ClipData.newRawUri("kaydet", uris.first())

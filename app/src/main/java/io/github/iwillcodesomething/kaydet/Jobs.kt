@@ -5,13 +5,22 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Parcelable
+import io.github.iwillcodesomething.kaydet.core.SmartMode
 import io.github.iwillcodesomething.kaydet.core.TextShare
 import java.io.File
 import java.util.Date
 import java.util.UUID
 
-/** Kaydın nereye yapılacağı. */
-data class DestSpec(val mode: String, val uri: Uri?) {
+/**
+ * Kaydın nereye yapılacağı. [smart] akıllı klasörleme, [sourceApp] paylaşan uygulamanın adı
+ * (yalnızca uygulamaya göre klasörlemede kullanılır).
+ */
+data class DestSpec(
+    val mode: String,
+    val uri: Uri?,
+    val smart: SmartMode = SmartMode.OFF,
+    val sourceApp: String? = null,
+) {
     companion object {
         const val DOWNLOADS = "downloads"
         const val TREE = "tree"
@@ -47,6 +56,33 @@ object Shares {
         if (uri.scheme != "content") return false
         val authority = uri.authority ?: return false
         return !authority.startsWith(ownPackage)
+    }
+
+    /**
+     * Paylaşan uygulamanın görünen adı. Önce aktiviteyi başlatan uygulamaya (referrer) bakar;
+     * bu paylaşım menüsünün kendisiyse dosyayı veren sağlayıcının uygulamasına bakar.
+     */
+    fun sourceAppLabel(context: Context, referrer: Uri?, uris: List<Uri>): String? {
+        val pm = context.packageManager
+        val skip = setOf(context.packageName, "android", "com.android.intentresolver", "com.android.systemui",
+            "com.samsung.android.app.sharelive", "com.google.android.apps.nbu.files")
+        fun label(pkg: String?): String? {
+            if (pkg.isNullOrBlank() || pkg in skip) return null
+            return try {
+                pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+            } catch (_: Exception) {
+                null
+            }
+        }
+        val fromReferrer = referrer?.takeIf { it.scheme == "android-app" }?.host
+        label(fromReferrer)?.let { return it }
+        for (u in uris) {
+            val pkg = u.authority?.let { a ->
+                try { pm.resolveContentProvider(a, 0)?.packageName } catch (_: Exception) { null }
+            }
+            label(pkg)?.let { return it }
+        }
+        return null
     }
 
     /** Paylaşılan düz metni geçici dosyaya yazar. Metin yoksa null. */

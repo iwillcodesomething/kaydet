@@ -36,6 +36,11 @@
     <string name="folder_lost">Seçili klasöre erişim kalmadı; İndirilenler/Kaydet\'e kaydediliyor. Klasörü uygulamadan yeniden seçebilirsiniz.</string>
     <string name="folder_failed">Bu klasör kullanılamadı. Başka bir klasör seçin.</string>
     <string name="ask_no_picker">Dosya seçici açılamadı; İndirilenler/Kaydet\'e kaydediliyor.</string>
+    <string name="smart_title">Alt klasörlere ayır</string>
+    <string name="smart_off">Ayırma (hepsi aynı klasöre)</string>
+    <string name="smart_type">Türe göre: Resimler, Videolar, Belgeler…</string>
+    <string name="smart_app">Paylaşan uygulamaya göre: WhatsApp, Chrome…</string>
+    <string name="smart_hint">Alt klasörler seçtiğiniz kaydetme yerinin içinde açılır. \"Her seferinde sor\"da uygulanmaz. Paylaşan uygulama anlaşılamazsa dosya ana klasöre gider.</string>
     <string name="settings_save_text">Paylaşılan metni .txt dosyası olarak kaydet</string>
     <string name="settings_notifications">Bildirimler</string>
     <string name="recent_title">Son kaydedilenler</string>
