@@ -43,6 +43,17 @@ tarayıcıda çalışır. Kurulum ve deneme adımları: [docs/S25-DENEME.md](doc
 Bildirim izni vermezseniz uygulama yine çalışır; sonucu kısa bir yazıyla (Toast) gösterir.
 İzni uygulama ekranındaki **Bildirimlere izin ver** düğmesiyle verebilirsiniz.
 
+## Hızlı erişim
+
+- **Hızlı Ayarlar kutucuğu:** Bildirim panelini aşağı çekin › kalem (düzenle) › **Kaydet**
+  kutucuğunu panele sürükleyin. Dokununca "Panodakini kaydet" penceresi açılır: panodaki metni
+  `.txt` olarak ya da panodaki dosyayı kaydeder. Pano yalnızca bu pencere öndeyken okunur ve
+  **Kaydet**'e basmadan hiçbir şey kaydedilmez; arka planda pano okunmaz. Kutucuğa uzun basmak
+  ayarları açar.
+- **Uygulama kısayolları:** Kaydet simgesine uzun basın: *Panodakini kaydet*, *İndirilenler*,
+  *Son kaydedilenler*. Kısayolu ana ekrana sürükleyebilirsiniz.
+- **Tablet (Tab S10+):** Geniş ekranda ayarlar solda, son kaydedilenler sağda iki sütun görünür.
+
 ## Ayarlar (uygulama simgesine dokunun)
 
 - **Nereye kaydedilsin?**

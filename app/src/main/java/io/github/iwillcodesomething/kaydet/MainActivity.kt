@@ -46,9 +46,18 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Uygulama kısayollarından gelen istekler.
+        when (intent?.action) {
+            ACTION_SAVE_CLIPBOARD -> { startActivity(ClipboardSaveActivity.intent(this)); finish(); return }
+            ACTION_OPEN_DOWNLOADS -> { OpenActivity.openDownloads(this); finish(); return }
+        }
         settings = Settings(this)
         val pad = dp(20)
         val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+        val side = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad, pad, pad)
         }
@@ -123,22 +132,46 @@ class MainActivity : Activity() {
         notifButton = button(getString(R.string.main_allow_notifications)) { askNotifications() }
         column.addView(notifButton)
 
-        // --- Son kaydedilenler ---
-        column.addView(header(getString(R.string.recent_title)))
+        // --- Son kaydedilenler (geniş ekranda sağ sütun) ---
+        side.addView(header(getString(R.string.recent_title)))
         recentBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(recentBox)
-        column.addView(button(getString(R.string.main_open_folder)) { OpenActivity.openDownloads(this) })
-        column.addView(button(getString(R.string.recent_clear)) {
+        side.addView(recentBox)
+        side.addView(button(getString(R.string.clip_shortcut)) { startActivity(ClipboardSaveActivity.intent(this)) })
+        side.addView(button(getString(R.string.main_open_folder)) { OpenActivity.openDownloads(this) })
+        side.addView(button(getString(R.string.recent_clear)) {
             settings.clearRecent(); refresh()
         })
 
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-        column.addView(text(getString(R.string.main_version, version), 13f))
+        side.addView(text(getString(R.string.main_version, version), 13f))
 
-        setContentView(ScrollView(this).apply {
+        setContentView(layoutFor(resources.configuration.screenWidthDp, column, side))
+    }
+
+    /**
+     * Telefonda tek sütun; Tab S10+ gibi geniş ekranlarda (600 dp ve üstü) ayarlar solda,
+     * son kaydedilenler sağda iki sütun.
+     */
+    private fun layoutFor(widthDp: Int, main: View, side: View): View {
+        if (widthDp < 600) {
+            return ScrollView(this).apply {
+                fitsSystemWindows = true
+                addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(main, MATCH_PARENT, WRAP_CONTENT)
+                    addView(side, MATCH_PARENT, WRAP_CONTENT)
+                }, MATCH_PARENT, WRAP_CONTENT)
+            }
+        }
+        return LinearLayout(this).apply {
+            id = R.id.two_pane
+            orientation = LinearLayout.HORIZONTAL
             fitsSystemWindows = true
-            addView(column, MATCH_PARENT, WRAP_CONTENT)
-        })
+            addView(ScrollView(this@MainActivity).apply { addView(main, MATCH_PARENT, WRAP_CONTENT) },
+                LinearLayout.LayoutParams(0, MATCH_PARENT, 3f))
+            addView(ScrollView(this@MainActivity).apply { addView(side, MATCH_PARENT, WRAP_CONTENT) },
+                LinearLayout.LayoutParams(0, MATCH_PARENT, 2f))
+        }
     }
 
     override fun onStart() {
@@ -268,6 +301,8 @@ class MainActivity : Activity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     companion object {
+        const val ACTION_SAVE_CLIPBOARD = "io.github.iwillcodesomething.kaydet.SAVE_CLIPBOARD"
+        const val ACTION_OPEN_DOWNLOADS = "io.github.iwillcodesomething.kaydet.OPEN_DOWNLOADS"
         private const val REQ_FOLDER = 10
         private const val REQ_NOTIF = 11
     }

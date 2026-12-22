@@ -72,6 +72,15 @@ Her denemede sonucu *Dosyalarım › İndirilenler › Kaydet* klasöründe kont
 | 34 | İlk kopyayı Dosyalarım'dan silin, aynı dosyayı tekrar kaydedin | Yinelenen sayılmaz, normal kaydedilir |
 | 35 | 500 MB+ video kaydedin; süreyi 0.7.0 ile karşılaştırın | Fark en fazla ~1 saniye olmalı |
 
+### 0.9.0 ek denemeler (hızlı erişim)
+
+| # | Ne yapılır | Beklenen |
+|---|---|---|
+| 36 | Hızlı Ayarlar › düzenle › Kaydet kutucuğunu ekleyin; bir metin kopyalayıp kutucuğa dokunun | "Panodaki metin .txt olarak kaydedilsin mi?" penceresi; Kaydet'e basınca kaydedilir |
+| 37 | Aynı pencerede Vazgeç | Hiçbir şey kaydedilmez |
+| 38 | Kaydet simgesine uzun basın › İndirilenler / Son kaydedilenler | İlgili ekran açılır |
+| 39 | Tab S10+'ta uygulamayı açın (yatay) | Ayarlar solda, son kaydedilenler sağda |
+
 ## 3. Sorun çıkarsa
 
 Hangi adımda, hangi uygulamadan paylaşırken ve ekranda ne yazdığını bildirin. Ekran görüntüsü
