@@ -10,6 +10,13 @@ plugins {
 val signingProps = Properties().apply {
     val f = rootProject.file("signing.properties")
     if (f.exists()) f.inputStream().use { load(it) }
+    // CI: imza bilgileri ortam değişkenlerinden (GitHub secret'ları) gelir.
+    System.getenv("KAYDET_STORE_FILE")?.takeIf { it.isNotBlank() }?.let {
+        setProperty("storeFile", it)
+        setProperty("storePassword", System.getenv("KAYDET_STORE_PASSWORD"))
+        setProperty("keyAlias", System.getenv("KAYDET_KEY_ALIAS"))
+        setProperty("keyPassword", System.getenv("KAYDET_KEY_PASSWORD"))
+    }
 }
 
 android {
@@ -20,8 +27,8 @@ android {
         applicationId = "io.github.iwillcodesomething.kaydet"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
     }
 
     signingConfigs {
@@ -51,6 +58,16 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = false
+            all { test ->
+                // Robolectric Android jar'ını Maven Central yerine başka bir yansıdan almak için (isteğe bağlı).
+                System.getenv("ROBOLECTRIC_REPO_URL")?.let { test.systemProperty("robolectric.dependency.repo.url", it) }
+            }
+        }
+    }
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -58,5 +75,7 @@ android {
 }
 
 dependencies {
+    // Yalnızca testlerde kullanılır; APK'ye girmez.
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

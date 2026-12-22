@@ -1,0 +1,77 @@
+# Her gönderimde testleri ve lint'i çalıştırır, APK derler.
+# - Dallarda ve PR'larda: APK "önizleme" olarak iş akışı çıktısına (artifact) konur.
+# - main'de: sürüm etiketi (v<versionName>) yoksa GitHub Release açılır ve kaydet.apk yüklenir.
+#   Böylece README'deki releases/latest/download/kaydet.apk bağlantısı çalışır.
+# İmza: KAYDET_KEYSTORE_B64, KAYDET_STORE_PASSWORD, KAYDET_KEY_ALIAS, KAYDET_KEY_PASSWORD
+# secret'ları tanımlıysa onlarla, değilse CI'nin geçici debug anahtarıyla imzalanır.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: İmza anahtarını hazırla (varsa)
+        env:
+          KEYSTORE_B64: ${{ secrets.KAYDET_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kaydet.jks"
+            echo "KAYDET_STORE_FILE=$RUNNER_TEMP/kaydet.jks" >> "$GITHUB_ENV"
+          else
+            echo "İmza secret'ı yok; geçici debug anahtarı kullanılacak."
+          fi
+
+      - name: Test, lint ve derleme
+        env:
+          KAYDET_STORE_PASSWORD: ${{ secrets.KAYDET_STORE_PASSWORD }}
+          KAYDET_KEY_ALIAS: ${{ secrets.KAYDET_KEY_ALIAS }}
+          KAYDET_KEY_PASSWORD: ${{ secrets.KAYDET_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+
+      - name: İmzayı doğrula
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk kaydet.apk
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs kaydet.apk | head -3
+
+      - name: Önizleme APK'si
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaydet-${{ github.sha }}
+          path: kaydet.apk
+          retention-days: 14
+
+      - name: main'de Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            echo "v$VER zaten var; yeni Release açılmadı. Yeni sürüm için versionName'i artırın."
+          else
+            gh release create "v$VER" kaydet.apk --target "$GITHUB_SHA" --title "Kaydet $VER" --notes "main'den otomatik derleme."
+          fi

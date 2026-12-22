@@ -85,7 +85,40 @@ paylaşmayı öneriyorsa, paylaş › **Kaydet** yolu her zaman çalışır.
 ## Derleme
 
 ```
-./gradlew testDebugUnitTest assembleRelease
+./gradlew testDebugUnitTest lintDebug assembleRelease
 ```
 
 `signing.properties` dosyası yoksa release APK debug anahtarıyla imzalanır.
+
+Testler iki katmanlı: `core/` için saf JVM testleri, Android tarafı (paylaşım intent'i, URI
+okuma, ayarlar, servise izin devri) için Robolectric testleri. Robolectric yalnızca testte kullanılır,
+APK'ye girmez.
+
+## CI ve otomatik sürüm
+
+`.github/workflows/ci.yml` her gönderimde test, lint ve derleme yapar:
+
+- **Dallar ve PR'lar:** APK, iş akışı sayfasında *Artifacts* altında önizleme olarak durur (14 gün).
+- **main:** `versionName` için `v<sürüm>` etiketi yoksa GitHub Release açılır ve `kaydet.apk`
+  yüklenir. README'deki sabit bağlantı bu Release'i gösterir.
+
+Özel repolarda Actions dakikaları kotaya tabidir; kota doluysa iş akışı çalışmaz.
+
+### Kalıcı imza (isteğe bağlı, repo sahibinin adımı)
+
+Sürümlerin birbirinin üstüne güncelleme olarak kurulması için hep aynı anahtarla imzalanmaları
+gerekir. Repo ayarlarında *Secrets and variables › Actions* altına şu dört secret eklenirse CI
+onlarla imzalar:
+
+| Secret | İçerik |
+|---|---|
+| `KAYDET_KEYSTORE_B64` | `.jks` dosyasının base64 hâli (`base64 -w0 kaydet.jks`) |
+| `KAYDET_STORE_PASSWORD` | anahtar deposu parolası |
+| `KAYDET_KEY_ALIAS` | anahtar adı |
+| `KAYDET_KEY_PASSWORD` | anahtar parolası |
+
+Anahtar oluşturmak için:
+`keytool -genkeypair -keystore kaydet.jks -alias kaydet -keyalg RSA -keysize 4096 -validity 36500`
+
+Secret yoksa CI her çalışmada geçici bir debug anahtarı kullanır; o APK önceki sürümlerin üstüne
+kurulmaz, önce eskisini kaldırmak gerekir.
