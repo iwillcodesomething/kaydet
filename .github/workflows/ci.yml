@@ -24,15 +24,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
           cache: gradle
 
+      # Varsayılan paket listesi artık olmayan "tools" paketini istediği için paketleri açıkça veriyoruz.
       - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
 
       - name: İmza anahtarını hazırla (varsa)
         env:
@@ -55,7 +58,8 @@ jobs:
       - name: İmzayı doğrula
         run: |
           cp app/build/outputs/apk/release/app-release.apk kaydet.apk
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs kaydet.apk | head -3
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs kaydet.apk | head -3
 
       - name: Önizleme APK'si
         uses: actions/upload-artifact@v4
