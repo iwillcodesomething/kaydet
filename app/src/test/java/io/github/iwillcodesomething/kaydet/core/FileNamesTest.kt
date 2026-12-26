@@ -14,7 +14,7 @@ class FileNamesTest {
     @Test fun bosluklu_sahteUzanti() = assertEquals("Dr. Ali notları" to null, FileNames.split("Dr. Ali notları"))
     @Test fun uzunAdKisaltilirUzantiKalir() {
         val s = FileNames.sanitize("a".repeat(500) + ".pdf")!!
-        assertEquals(200, s.length)
+        assertEquals(FileNames.MAX_NAME_BYTES, s.length) // ASCII: 1 karakter = 1 bayt
         assertEquals("pdf", FileNames.extensionOf(s))
     }
     @Test fun mevcutUzantiyaDokunulmaz() =

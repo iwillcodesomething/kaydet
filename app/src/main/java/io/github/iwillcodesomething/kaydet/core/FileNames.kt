@@ -10,7 +10,13 @@ import java.util.Locale
  */
 object FileNames {
 
-    private const val MAX_NAME_LENGTH = 200
+    /**
+     * Android'de (ext4/f2fs) bir dosya adı en fazla 255 BAYT olabilir; karakter değil.
+     * Türkçe harfler 2, emoji 4 bayt tutar. Pay: sayaç eki (en kötü " (2147483647)", 13 bayt)
+     * ve MediaStore'un yazma sırasında eklediği ".pending-<10 hane>-" öneki (20 bayt).
+     * 220 + 13 + 20 = 253 <= 255.
+     */
+    const val MAX_NAME_BYTES = 220
     private val FORBIDDEN = Regex("[\\\\/:*?\"<>|\\u0000-\\u001F\\u007F]")
 
     /** Klasör ayırıcıları ve dosya sistemine yazılamayan karakterleri temizler. */
@@ -20,12 +26,34 @@ object FileNames {
         val lastPart = raw.substringAfterLast('/').substringAfterLast('\\')
         var name = lastPart.replace(FORBIDDEN, "_").trim().trimStart('.').trim()
         if (name.isEmpty() || name.all { it == '_' }) return null
-        if (name.length > MAX_NAME_LENGTH) {
-            val (base, ext) = split(name)
-            val keepExt = if (ext != null && ext.length <= 16) ".$ext" else ""
-            name = base.take(MAX_NAME_LENGTH - keepExt.length).trimEnd() + keepExt
+        name = limitBytes(name)
+        return name.ifEmpty { null }
+    }
+
+    fun utf8Length(s: String): Int = s.toByteArray(Charsets.UTF_8).size
+
+    /**
+     * Adı UTF-8 olarak [maxBytes] bayta sığdırır; uzantıyı korur ve bir emojiyi ya da
+     * birleşik karakteri ortadan bölmez (kod noktası sınırında keser).
+     */
+    fun limitBytes(name: String, maxBytes: Int = MAX_NAME_BYTES): String {
+        if (utf8Length(name) <= maxBytes) return name
+        val (base, ext) = split(name)
+        val suffix = if (ext != null && utf8Length(ext) <= 16) ".$ext" else ""
+        val budget = maxBytes - utf8Length(suffix)
+        val sb = StringBuilder()
+        var used = 0
+        var i = 0
+        val src = if (suffix.isEmpty()) name else base
+        while (i < src.length) {
+            val cp = src.codePointAt(i)
+            val len = utf8Length(String(Character.toChars(cp)))
+            if (used + len > budget) break
+            sb.appendCodePoint(cp)
+            used += len
+            i += Character.charCount(cp)
         }
-        return name
+        return sb.toString().trimEnd() + suffix
     }
 
     /** "rapor.final.pdf" -> ("rapor.final", "pdf"); uzantı yoksa ikinci değer null. */
@@ -47,7 +75,7 @@ object FileNames {
     fun ensureExtension(name: String, mime: String?, extForMime: (String) -> String?): String {
         if (split(name).second != null) return name
         val ext = mime?.let { extForMime(it.lowercase(Locale.ROOT)) } ?: return name
-        return "$name.$ext"
+        return limitBytes("$name.$ext")
     }
 
     /** Paylaşan uygulama ad vermediğinde kullanılan ad: kaydet_20261220_143005(_2).pdf */

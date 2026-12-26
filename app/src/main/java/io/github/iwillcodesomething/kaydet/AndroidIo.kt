@@ -208,9 +208,24 @@ class TreeDestination(
             }
         } catch (_: Exception) {
         }
-        val target = dir ?: DocumentsContract.createDocument(resolver, parent, DocumentsContract.Document.MIME_TYPE_DIR, folder)
-            ?: return this
+        // Alt klasör açılamazsa (izin, yer, sağlayıcı hatası) dosya ana klasöre gider; iş durmaz.
+        val target = dir ?: try {
+            DocumentsContract.createDocument(resolver, parent, DocumentsContract.Document.MIME_TYPE_DIR, folder)
+        } catch (_: Exception) {
+            null
+        } ?: return this
         return TreeDestination(resolver, tree, "$label/$folder", target)
+    }
+
+    companion object {
+        /** Seçilen klasör hâlâ duruyor ve okunabiliyor mu? (Silinmiş klasörde izin kaydı kalabilir.) */
+        fun isReachable(resolver: ContentResolver, tree: Uri): Boolean = try {
+            val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            resolver.query(doc, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
+                ?.use { it.moveToFirst() } ?: false
+        } catch (_: Exception) {
+            false
+        }
     }
 
     /** Klasördeki adlar bir kez okunur; bu oturumda oluşturduklarımız eklenir. */
