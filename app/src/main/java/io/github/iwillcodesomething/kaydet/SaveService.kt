@@ -11,8 +11,10 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.widget.Toast
 import io.github.iwillcodesomething.kaydet.core.Category
 import io.github.iwillcodesomething.kaydet.core.Destination
+import io.github.iwillcodesomething.kaydet.core.FailReason
 import io.github.iwillcodesomething.kaydet.core.Progress
 import io.github.iwillcodesomething.kaydet.core.RecentEntry
 import io.github.iwillcodesomething.kaydet.core.RoutedDestination
@@ -93,9 +95,22 @@ class SaveService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun buildDestination(spec: DestSpec): Destination {
+    /** Hedefi kurar; seçilen klasöre ulaşılamıyorsa İndirilenler'e dönüp gerçek hedefi de döner. */
+    private fun buildDestination(requested: DestSpec): Pair<Destination, DestSpec> {
         val settings = Settings(this)
-        if (spec.mode == DestSpec.DOCUMENT && spec.uri != null) return DocumentDestination(contentResolver, spec.uri)
+        if (requested.mode == DestSpec.DOCUMENT && requested.uri != null) {
+            return DocumentDestination(contentResolver, requested.uri) to requested
+        }
+        // Seçilen klasör silinmişse izin kaydı yine de durabilir; o zaman her dosya hata verirdi.
+        // Dosya kaybolmasın diye İndirilenler/Kaydet'e kaydedip kullanıcıya söylüyoruz.
+        val spec = if (requested.mode == DestSpec.TREE && requested.uri != null &&
+            !TreeDestination.isReachable(contentResolver, requested.uri)
+        ) {
+            main.post { Toast.makeText(applicationContext, R.string.folder_lost, Toast.LENGTH_LONG).show() }
+            requested.copy(mode = DestSpec.DOWNLOADS, uri = null)
+        } else {
+            requested
+        }
         val subOf: (String?) -> Destination = if (spec.mode == DestSpec.TREE && spec.uri != null) {
             val root = TreeDestination(contentResolver, spec.uri, settings.folderLabel(spec.uri) ?: getString(R.string.folder_generic));
             { sub -> root.sub(sub) }
@@ -103,7 +118,7 @@ class SaveService : Service() {
             val root = DownloadsDestination(contentResolver, displayRoot = getString(R.string.downloads_root));
             { sub -> root.sub(sub) }
         }
-        return when (spec.smart) {
+        val destination = when (spec.smart) {
             // Kapalıyken davranış öncekiyle birebir aynı: doğrudan ana klasör.
             SmartMode.OFF -> subOf(null)
             SmartMode.BY_TYPE -> RoutedDestination({ n, m -> categoryFolder(SmartFolders.categoryFor(n, m)) }, Mime::mimeFor, subOf)
@@ -112,6 +127,7 @@ class SaveService : Service() {
                 if (folder == null) subOf(null) else subOf(folder)
             }
         }
+        return destination to spec
     }
 
     /** Tür klasörünün dile göre adı. */
@@ -133,10 +149,10 @@ class SaveService : Service() {
         val wake = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kaydet:copy")
             .apply { setReferenceCounted(false); acquire(60 * 60 * 1000L) }
-        val results: List<SaveResult>
-        val destination: Destination
+        var results: List<SaveResult> = emptyList()
         try {
-            destination = buildDestination(job.dest)
+            val (destination, effective) = buildDestination(job.dest)
+            val done = job.copy(dest = effective)
             val engine = SaveEngine(
                 destination, Mime::extFor, Mime::mimeFor,
                 duplicates = HashIndex(this),
@@ -157,13 +173,23 @@ class SaveService : Service() {
                     }
                 },
             )
-            recordRecent(job, destination, results)
+            recordRecent(done, destination, results)
             notifier.showResult(
                 results,
                 destination::describe,
-                opensDownloads = job.dest.mode == DestSpec.DOWNLOADS,
-                kind = when (job.dest.mode) { DestSpec.TREE -> "tree"; DestSpec.DOCUMENT -> "doc"; else -> "ms" },
+                opensDownloads = effective.mode == DestSpec.DOWNLOADS,
+                kind = kindOf(effective),
             )
+        } catch (e: Exception) {
+            // Beklenmeyen bir hata uygulamayı çökertmesin (arka plan iş parçacığında yakalanmayan
+            // hata Android'de tüm uygulamayı kapatır); kullanıcıya nedenini söyleyelim.
+            try {
+                notifier.showResult(
+                    results.ifEmpty { listOf(SaveResult.Failure(null, FailReason.CANNOT_WRITE, e.message)) },
+                    { it }, opensDownloads = true,
+                )
+            } catch (_: Exception) {
+            }
         } finally {
             if (wake.isHeld) wake.release()
             job.text?.let { File(it.path).delete() }
@@ -174,11 +200,13 @@ class SaveService : Service() {
         }
     }
 
+    private fun kindOf(spec: DestSpec): String = when (spec.mode) {
+        DestSpec.TREE -> "tree"; DestSpec.DOCUMENT -> "doc"; else -> "ms"
+    }
+
     private fun recordRecent(job: Job, destination: Destination, results: List<SaveResult>) {
         val settings = Settings(this)
-        val kind = when (job.dest.mode) {
-            DestSpec.TREE -> "tree"; DestSpec.DOCUMENT -> "doc"; else -> "ms"
-        }
+        val kind = kindOf(job.dest)
         val now = System.currentTimeMillis()
         val entries = results.filterIsInstance<SaveResult.Success>().mapNotNull { s ->
             val uri = s.saved.handle as? Uri ?: return@mapNotNull null

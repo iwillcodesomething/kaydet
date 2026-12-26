@@ -120,7 +120,13 @@ class SaveEngine(
         } catch (e: Exception) {
             SourceInfo(null, null, null)
         }
-        val (name, mime) = plan(info, index, batchTime)
+        // Ad belirlerken hedef klasöre bakılır; klasör silinmişse ya da erişim kalkmışsa
+        // burada hata çıkabilir. Bu tek dosyanın hatası sayılır, işin tamamı durmaz.
+        val (name, mime) = try {
+            plan(info, index, batchTime)
+        } catch (e: Exception) {
+            return SaveResult.Failure(info.displayName, classifyWrite(e), e.message)
+        }
 
         val input = try {
             source.open()
@@ -159,13 +165,17 @@ class SaveEngine(
                 }
             }
             val hash = digest?.digest()?.joinToString("") { "%02x".format(it) }
-            val match = if (hash != null) duplicates?.find(copied, hash) else null
+            // Yinelenen dizini yardımcıdır: okunamazsa ya da yazılamazsa kayıt yine de sürer.
+            val match = if (hash != null) runCatching { duplicates?.find(copied, hash) }.getOrNull() else null
             if (match != null && policy == DuplicatePolicy.SKIP) {
                 target.abortQuietly()
                 return SaveResult.Skipped(name, match)
             }
             val saved = target.commit()
-            if (hash != null) duplicates?.record(KnownFile(copied, hash, saved.name, saved.handle, destination.describe(saved.name)))
+            // Buradan sonra dosya kaydedilmiştir: hiçbir hata onu silmemeli.
+            if (hash != null) {
+                runCatching { duplicates?.record(KnownFile(copied, hash, saved.name, saved.handle, destination.describe(saved.name))) }
+            }
             return SaveResult.Success(saved, copied, mime, duplicateOf = match.takeIf { policy == DuplicatePolicy.ASK })
         } catch (e: Exception) {
             target.abortQuietly()

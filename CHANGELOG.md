@@ -2,6 +2,7 @@
 
 | Sürüm | İçerik |
 |---|---|
+| 1.0.1 | Hata düzeltmeleri: uzun Türkçe/emoji adlar artık 255 bayt sınırına sığdırılıyor; seçilen klasör silinmişse çökme yerine İndirilenler/Kaydet'e kaydediliyor; alt klasör açılamazsa ana klasör kullanılıyor; yinelenen dizini yazılamazsa (dolu depo) kaydedilen dosya artık silinmiyor |
 | 1.0.0 | targetSdk 36 (Android 16), AAB, gizlilik politikası, Play yayın hazırlığı (`docs/YAYIN.md`) |
 | 0.10.0 | Material You, Türkçe/İngilizce, erişilebilirlik (TalkBack, 48 dp, büyük yazı), yedekleme kapalı |
 | 0.9.0 | Hızlı Ayarlar kutucuğu (panodakini kaydet), uygulama kısayolları, tablet için iki sütun |

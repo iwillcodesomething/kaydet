@@ -10,10 +10,12 @@ object Rename {
         val cleaned = FileNames.sanitize(input?.trim()) ?: return null
         val oldExt = FileNames.extensionOf(oldName)
         val newExt = FileNames.extensionOf(cleaned)
-        return when {
-            newExt != null -> cleaned
-            oldExt != null -> "$cleaned.${FileNames.split(oldName).second}"
-            else -> cleaned
-        }
+        return FileNames.limitBytes(
+            when {
+                newExt != null -> cleaned
+                oldExt != null -> "$cleaned.${FileNames.split(oldName).second}"
+                else -> cleaned
+            }
+        )
     }
 }
