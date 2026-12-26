@@ -21,13 +21,13 @@ class SaglamlikTest {
     // ve kayıt "hedef klasöre yazılamadı" diye düşüyordu.
     @Test fun uzunTurkceAdBaytSinirinaSigar() {
         val name = FileNames.sanitize("ş".repeat(190) + ".pdf")!!
-        assertTrue("${bytes(name)} bayt", bytes(name) <= 240)
+        assertTrue("${bytes(name)} bayt", bytes(name) <= FileNames.MAX_NAME_BYTES)
         assertTrue(name.endsWith(".pdf"))
     }
 
     @Test fun emojiOrtadanBolunmez() {
         val name = FileNames.sanitize("🎉".repeat(100) + ".jpg")!!
-        assertTrue(bytes(name) <= 240)
+        assertTrue(bytes(name) <= FileNames.MAX_NAME_BYTES)
         assertFalse(hasLoneSurrogate(name))
         assertTrue(name.endsWith(".jpg"))
     }
@@ -46,12 +46,24 @@ class SaglamlikTest {
         val r = engine(FakeDestination()).saveAll(listOf(FakeSource("ü".repeat(150), byteArrayOf(1), "application/pdf")))
         val n = (r.single() as SaveResult.Success).saved.name
         assertTrue(n.endsWith(".pdf"))
-        assertTrue(bytes(n) <= 240)
+        assertTrue(bytes(n) <= FileNames.MAX_NAME_BYTES)
     }
 
     @Test fun yenidenAdlandirmadaDaSinir() {
         val n = Rename.newName("a.pdf", "ç".repeat(400))!!
-        assertTrue(n.endsWith(".pdf") && bytes(n) <= 240)
+        assertTrue(n.endsWith(".pdf") && bytes(n) <= FileNames.MAX_NAME_BYTES)
+    }
+
+    // Bağımsız denetim: MediaStore yazılırken dosyayı geçici olarak ".pending-<10 hane>-<ad>"
+    // (silinirken ".trashed-...") adıyla tutar; bu ~20 bayt eder. Sayaçlı ad + bu önek de
+    // 255 baytı aşmamalı, yoksa kayıt bazı cihazlarda "yazılamadı" diye düşer.
+    @Test fun beklemeOnekiVeSayacla255BaytiAsmaz() {
+        val prefix = ".pending-1767225600-"
+        for (raw in listOf("ş".repeat(400) + ".pdf", "🎉".repeat(200) + ".jpg", "a".repeat(600), "ü".repeat(300))) {
+            val name = FileNames.sanitize(raw)!!
+            val worst = FileNames.withCounter(name, 9999)
+            assertTrue("$raw -> ${bytes(prefix + worst)} bayt", bytes(prefix + worst) <= 255)
+        }
     }
 
     @Test fun kisaAdlaraDokunulmaz() {

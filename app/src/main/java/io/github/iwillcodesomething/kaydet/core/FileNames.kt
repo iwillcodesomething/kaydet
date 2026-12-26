@@ -12,9 +12,11 @@ object FileNames {
 
     /**
      * Android'de (ext4/f2fs) bir dosya adı en fazla 255 BAYT olabilir; karakter değil.
-     * Türkçe harfler 2, emoji 4 bayt tutar. " (9999)" eki için pay bırakıyoruz.
+     * Türkçe harfler 2, emoji 4 bayt tutar. Pay: sayaç eki (en kötü " (2147483647)", 13 bayt)
+     * ve MediaStore'un yazma sırasında eklediği ".pending-<10 hane>-" öneki (20 bayt).
+     * 220 + 13 + 20 = 253 <= 255.
      */
-    const val MAX_NAME_BYTES = 240
+    const val MAX_NAME_BYTES = 220
     private val FORBIDDEN = Regex("[\\\\/:*?\"<>|\\u0000-\\u001F\\u007F]")
 
     /** Klasör ayırıcıları ve dosya sistemine yazılamayan karakterleri temizler. */
